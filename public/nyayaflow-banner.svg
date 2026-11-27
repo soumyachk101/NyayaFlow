@@ -1,0 +1,118 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460">
+
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080C12"/>
+      <stop offset="100%" stop-color="#0B1E27"/>
+    </linearGradient>
+
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#203743" stroke-width=".6"/>
+    </pattern>
+
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#5EEAD4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="460" rx="18" fill="url(#background)"/>
+  <rect width="1200" height="460" rx="18" fill="url(#grid)" opacity=".4"/>
+
+  <ellipse cx="970" cy="205" rx="280" ry="240" fill="url(#glow)"/>
+
+  <rect x="1" y="1" width="1198" height="458" rx="17"
+        fill="none" stroke="#28434C"/>
+
+  <rect x="54" y="44" width="236" height="32" rx="5"
+        fill="#102D30" stroke="#205650"/>
+
+  <circle cx="72" cy="60" r="4" fill="#5EEAD4"/>
+
+  <text x="87" y="65" font-family="Arial, sans-serif"
+        font-size="12" letter-spacing="2" fill="#5EEAD4">
+    CRISIS INTELLIGENCE
+  </text>
+
+  <text x="48" y="183" font-family="Arial, Helvetica, sans-serif"
+        font-weight="700" font-size="110" letter-spacing="-7"
+        fill="#F8FAFC">Nyaya<tspan fill="#2DD4BF">Flow</tspan></text>
+
+  <text x="56" y="240" font-family="Arial, sans-serif"
+        font-size="33" font-weight="500" fill="#E2E8F0">
+    From panic to action.
+  </text>
+
+  <text x="57" y="285" font-family="Arial, sans-serif"
+        font-size="21" fill="#94A3B8">
+    Multimodal intelligence. Verifiable evidence.
+  </text>
+
+  <text x="57" y="316" font-family="Arial, sans-serif"
+        font-size="21" fill="#94A3B8">
+    A shorter path to justice.
+  </text>
+
+  <g transform="translate(955 194)">
+
+    <circle r="150" fill="none" stroke="#2DD4BF" stroke-opacity=".14"/>
+    <circle r="125" fill="none" stroke="#2DD4BF" stroke-opacity=".3"
+            stroke-dasharray="4 9"/>
+    <circle r="99" fill="none" stroke="#2DD4BF" stroke-opacity=".16"/>
+    <circle r="75" fill="#0D252C" stroke="#2DD4BF" stroke-opacity=".4"/>
+
+    <path d="M0 -150V150 M-150 0H150
+             M-106 -106L106 106 M-106 106L106 -106"
+          stroke="#2DD4BF" stroke-opacity=".12"/>
+
+    <path d="M0 -65L58 -41V8
+             Q58 57 0 86
+             Q-58 57 -58 8V-41Z"
+          fill="#102F35" stroke="#5EEAD4" stroke-width="2.5"/>
+
+    <path d="M0 -33V38
+             M-33 -13H33
+             M-30 -13L-48 20H-12Z
+             M30 -13L12 20H48Z
+             M-23 38H23"
+          stroke="#E2E8F0" stroke-width="2.5"
+          fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+
+    <circle cx="0" cy="-150" r="4" fill="#2DD4BF"/>
+    <circle cx="125" cy="0" r="4" fill="#2DD4BF"/>
+    <circle cx="-99" cy="0" r="4" fill="#2DD4BF"/>
+    <circle cx="0" cy="125" r="4" fill="#2DD4BF"/>
+
+    <circle cx="-88" cy="-88" r="3" fill="#5EEAD4"/>
+    <circle cx="88" cy="88" r="3" fill="#5EEAD4"/>
+
+  </g>
+
+  <path d="M56 354H1144" stroke="#28434C"/>
+
+  <rect x="56" y="378" width="4" height="24" rx="2" fill="#2DD4BF"/>
+  <text x="74" y="395" font-family="monospace" font-size="15"
+        letter-spacing="1" fill="#5EEAD4">01 / GEMINI AI</text>
+
+  <rect x="407" y="378" width="4" height="24" rx="2" fill="#2DD4BF"/>
+  <text x="425" y="395" font-family="monospace" font-size="15"
+        letter-spacing="1" fill="#5EEAD4">02 / SHA-256</text>
+
+  <rect x="758" y="378" width="4" height="24" rx="2" fill="#2DD4BF"/>
+  <text x="776" y="395" font-family="monospace" font-size="15"
+        letter-spacing="1" fill="#5EEAD4">03 / LEGAL GROUNDING</text>
+
+  <text x="56" y="433" font-family="monospace"
+        font-size="11" letter-spacing="2" fill="#718096">
+    ENGINEERED FOR TRUST / HACKERRANK PROMPT WARS
+  </text>
+
+  <rect x="1042" y="426" width="102" height="3" rx="1.5" fill="url(#accent)"/>
+
+</svg>
