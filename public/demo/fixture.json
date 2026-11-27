@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "caseId": "NF-01",
+  "synthetic": true,
+  "label": "SYNTHETIC DEMO - NOT A REAL TRANSACTION",
+  "evidence": [
+    {"id": "E1", "filename": "payment-success.png", "sourceKind": "image", "mime": "image/png"},
+    {"id": "E2", "filename": "payment-pending.png", "sourceKind": "image", "mime": "image/png"},
+    {"id": "E3", "filename": "reported-call.wav", "sourceKind": "audio", "mime": "audio/wav"},
+    {"id": "E4", "filename": "chat.txt", "sourceKind": "text", "mime": "text/plain", "optional": true}
+  ]
+}

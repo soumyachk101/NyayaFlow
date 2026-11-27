@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1.0",
+  "synthetic": true,
+  "cases": [
+    {
+      "caseId": "NF-02",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf02-message.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-03",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf03-transfer.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf03-transfer-copy.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E3",
+          "filename": "nf03-purchase.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-04",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf04-amount-a.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf04-amount-b.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-05",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf05-transfer-one.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf05-transfer-two.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-06",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf06-cropped-transfer.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-07",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf07-saved-message.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-08",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf08-blurred-note.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf08-muffled-note.wav",
+          "sourceKind": "audio",
+          "mime": "audio/wav"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-09",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf09-lunch-transfer.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf09-lunch-chat.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-10",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf10-household-note.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-11",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf11-safety-note.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-12",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf12-earlier-report.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-13",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf13-identity-note.txt",
+          "sourceKind": "text",
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "caseId": "NF-14",
+      "evidence": [
+        {
+          "id": "E1",
+          "filename": "nf14-incoming.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        },
+        {
+          "id": "E2",
+          "filename": "nf14-failed.png",
+          "sourceKind": "image",
+          "mime": "image/png"
+        }
+      ]
+    }
+  ]
+}

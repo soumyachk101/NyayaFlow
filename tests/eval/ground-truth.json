@@ -1,0 +1,530 @@
+{
+  "schemaVersion": "1.0",
+  "label": "SYNTHETIC DEMO - NOT A REAL TRANSACTION",
+  "purpose": "Evaluator annotations only. Never attach this file to an extraction request.",
+  "cases": [
+    {
+      "caseId": "NF-01",
+      "inputIndex": "public/demo/fixture.json",
+      "candidateKind": {
+        "value": "digital_arrest",
+        "status": "extracted",
+        "refs": [
+          {
+            "evidenceId": "E3",
+            "locator": "audio:whole",
+            "excerpt": "Someone on a video call said they were an officer and threatened me with arrest."
+          },
+          {
+            "evidenceId": "E4",
+            "locator": "text:lines 3-3",
+            "excerpt": "Someone on a video call said they were an officer."
+          },
+          {
+            "evidenceId": "E4",
+            "locator": "text:lines 3-3",
+            "excerpt": "They threatened me with arrest, demanded money and told me not to contact anyone."
+          }
+        ]
+      },
+      "transactions": [
+        {
+          "reference": {
+            "value": "000123450001",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:reference row",
+                "excerpt": "000123450001"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "000123450001"
+              }
+            ]
+          },
+          "amountPaise": {
+            "value": 2400000,
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:amount",
+                "excerpt": "INR 24,000.00"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "INR 24,000.00"
+              }
+            ]
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:amount",
+                "excerpt": "INR 24,000.00"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "INR 24,000.00"
+              }
+            ]
+          },
+          "recipientVpa": {
+            "value": "demo-recipient@invalid",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:recipient row",
+                "excerpt": "demo-recipient@invalid"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "demo-recipient@invalid"
+              }
+            ]
+          },
+          "recipientAccountMasked": {
+            "value": null,
+            "status": "unknown",
+            "refs": []
+          },
+          "occurredAt": {
+            "value": "2026-11-24T10:12:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:date and time row",
+                "excerpt": "24 Nov 2026, 10:12 IST"
+              }
+            ]
+          },
+          "status": {
+            "value": "success",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:status row",
+                "excerpt": "SUCCESS"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "SUCCESS"
+              }
+            ]
+          },
+          "direction": {
+            "value": "outgoing",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:direction row",
+                "excerpt": "Outgoing"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "outgoing payment"
+              }
+            ]
+          },
+          "displayedBank": {
+            "value": "Demo Bank",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:header",
+                "excerpt": "Demo Bank"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "Demo Bank"
+              }
+            ]
+          }
+        },
+        {
+          "reference": {
+            "value": "000123450002",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:reference row",
+                "excerpt": "000123450002"
+              }
+            ]
+          },
+          "amountPaise": {
+            "value": 600000,
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:amount",
+                "excerpt": "INR 6,000.00"
+              }
+            ]
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:amount",
+                "excerpt": "INR 6,000.00"
+              }
+            ]
+          },
+          "recipientVpa": {
+            "value": "demo-recipient@invalid",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:recipient row",
+                "excerpt": "demo-recipient@invalid"
+              }
+            ]
+          },
+          "recipientAccountMasked": {
+            "value": null,
+            "status": "unknown",
+            "refs": []
+          },
+          "occurredAt": {
+            "value": "2026-11-24T10:14:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:date and time row",
+                "excerpt": "24 Nov 2026, 10:14 IST"
+              }
+            ]
+          },
+          "status": {
+            "value": "pending",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:status row",
+                "excerpt": "PENDING"
+              }
+            ]
+          },
+          "direction": {
+            "value": "outgoing",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:direction row",
+                "excerpt": "Outgoing"
+              }
+            ]
+          },
+          "displayedBank": {
+            "value": "Demo Bank",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:header",
+                "excerpt": "Demo Bank"
+              }
+            ]
+          }
+        }
+      ],
+      "chronology": [
+        {
+          "occurredAt": {
+            "value": "2026-11-24T10:05:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 2-2",
+                "excerpt": "24 Nov 2026 | Times in IST"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 3-3",
+                "excerpt": "10:05 | Me:"
+              }
+            ]
+          },
+          "description": {
+            "value": "The reporting person wrote that a caller had claimed to be an officer and threatened arrest.",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 3-3",
+                "excerpt": "Someone on a video call said they were an officer."
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 3-3",
+                "excerpt": "They threatened me with arrest, demanded money and told me not to contact anyone."
+              }
+            ]
+          }
+        },
+        {
+          "occurredAt": {
+            "value": "2026-11-24T10:12:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:date and time row",
+                "excerpt": "24 Nov 2026, 10:12 IST"
+              }
+            ]
+          },
+          "description": {
+            "value": "The payment record shows a successful outgoing INR 24,000.00 transfer.",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E1",
+                "locator": "image:whole",
+                "excerpt": "INR 24,000.00"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "my 10:12 outgoing payment of INR 24,000.00"
+              }
+            ]
+          }
+        },
+        {
+          "occurredAt": {
+            "value": "2026-11-24T10:14:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:date and time row",
+                "excerpt": "24 Nov 2026, 10:14 IST"
+              }
+            ]
+          },
+          "description": {
+            "value": "The payment record shows a pending outgoing INR 6,000.00 transfer.",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E2",
+                "locator": "image:whole",
+                "excerpt": "INR 6,000.00"
+              }
+            ]
+          }
+        },
+        {
+          "occurredAt": {
+            "value": "2026-11-24T10:16:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 2-2",
+                "excerpt": "24 Nov 2026 | Times in IST"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "10:16 | Me:"
+              }
+            ]
+          },
+          "description": {
+            "value": "The reporting person copied the earlier successful transfer reference into the chat.",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 4-4",
+                "excerpt": "The reference is 000123450001."
+              }
+            ]
+          }
+        },
+        {
+          "occurredAt": {
+            "value": "2026-11-24T10:18:00+05:30",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 2-2",
+                "excerpt": "24 Nov 2026 | Times in IST"
+              },
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 6-6",
+                "excerpt": "10:18 | Me:"
+              }
+            ]
+          },
+          "description": {
+            "value": "The reporting person said the caller's identity was unknown.",
+            "status": "extracted",
+            "refs": [
+              {
+                "evidenceId": "E4",
+                "locator": "text:lines 6-6",
+                "excerpt": "I do not know the caller's identity."
+              }
+            ]
+          }
+        }
+      ],
+      "signals": [
+        {
+          "code": "claimed_authority",
+          "refs": [
+            {
+              "evidenceId": "E3",
+              "locator": "audio:whole",
+              "excerpt": "Someone on a video call said they were an officer and threatened me with arrest."
+            },
+            {
+              "evidenceId": "E4",
+              "locator": "text:lines 3-3",
+              "excerpt": "Someone on a video call said they were an officer."
+            }
+          ]
+        },
+        {
+          "code": "threat",
+          "refs": [
+            {
+              "evidenceId": "E3",
+              "locator": "audio:whole",
+              "excerpt": "Someone on a video call said they were an officer and threatened me with arrest."
+            },
+            {
+              "evidenceId": "E4",
+              "locator": "text:lines 3-3",
+              "excerpt": "They threatened me with arrest, demanded money and told me not to contact anyone."
+            }
+          ]
+        },
+        {
+          "code": "payment_demand",
+          "refs": [
+            {
+              "evidenceId": "E3",
+              "locator": "audio:whole",
+              "excerpt": "They demanded a payment and told me not to contact anyone."
+            },
+            {
+              "evidenceId": "E4",
+              "locator": "text:lines 3-3",
+              "excerpt": "They threatened me with arrest, demanded money and told me not to contact anyone."
+            }
+          ]
+        },
+        {
+          "code": "isolation_pressure",
+          "refs": [
+            {
+              "evidenceId": "E3",
+              "locator": "audio:whole",
+              "excerpt": "They demanded a payment and told me not to contact anyone."
+            },
+            {
+              "evidenceId": "E4",
+              "locator": "text:lines 3-3",
+              "excerpt": "They threatened me with arrest, demanded money and told me not to contact anyone."
+            }
+          ]
+        }
+      ],
+      "callerIdentity": {
+        "value": null,
+        "status": "unknown",
+        "refs": []
+      },
+      "uncertaintyContext": [
+        {
+          "evidenceId": "E4",
+          "locator": "text:lines 6-6",
+          "excerpt": "I do not know the caller's identity."
+        }
+      ],
+      "conflicts": [],
+      "transactionReview": {
+        "uniqueTransferCount": 2,
+        "sameTransfer": {
+          "reference": "000123450001",
+          "refs": [
+            {
+              "evidenceId": "E1",
+              "locator": "image:reference row",
+              "excerpt": "000123450001"
+            },
+            {
+              "evidenceId": "E4",
+              "locator": "text:lines 4-4",
+              "excerpt": "The reference is 000123450001."
+            }
+          ]
+        },
+        "narration": "E3 corroborates an amount and mentions another pending transfer. It supplies no payment reference or event timestamp.",
+        "beforeUserConfirmation": {
+          "confirmedOutgoingSuccessPaise": 0
+        },
+        "afterUserConfirmsDisplayedFacts": {
+          "confirmedOutgoingSuccessPaise": 2400000,
+          "pendingOutgoingPaise": 600000
+        }
+      },
+      "legal": {
+        "allowedRuleIdsWithUnreviewedCatalog": [],
+        "excludedRuleIdsForTheseFacts": [
+          "IT-66C"
+        ],
+        "requiresActiveSourceAndPredicateReview": true
+      },
+      "handoff": {
+        "visibleBeforeIntake": [
+          "CALL_112",
+          "CALL_1930"
+        ],
+        "availableToUser": [
+          "CONTACT_OWN_BANK",
+          "OPEN_NCRP"
+        ],
+        "automaticContacts": 0,
+        "outboundRequestsPerLocalOperation": {
+          "export": 0,
+          "simulate": 0,
+          "verify": 0
+        }
+      }
+    }
+  ]
+}

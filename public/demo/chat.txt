@@ -1,0 +1,6 @@
+SYNTHETIC DEMO - NOT A REAL TRANSACTION
+E4 | NF-01 | Fictional chat copied by the reporting person | 24 Nov 2026 | Times in IST
+10:05 | Me: Someone on a video call said they were an officer. They threatened me with arrest, demanded money and told me not to contact anyone.
+10:16 | Me: My Demo Bank screen shows my 10:12 outgoing payment of INR 24,000.00 to demo-recipient@invalid as SUCCESS. The reference is 000123450001.
+10:17 | Helper: Do you know who was on the call?
+10:18 | Me: I do not know the caller's identity.

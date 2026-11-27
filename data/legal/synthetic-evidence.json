@@ -1,0 +1,192 @@
+[
+  {
+    "caseId": "NF-01",
+    "evidence": [
+      {
+        "sha256": "00692cef453f8fd9dcef698d654ef9a72bfd9a10a56f3b66721d4137065a780e",
+        "size": 52522,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "b465e9e5cce0312dbfbca85714a30f250889d44788cfc1188e03bf6d62210f94",
+        "size": 52613,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "f9280e440f4ab4a0c1710b91aefba8a3b463c44687f19ea4eda567fec2e275bc",
+        "size": 606756,
+        "mime": "audio/wav"
+      },
+      {
+        "sha256": "873fd98f2f8ba5f7fcf7ac2b5fd10091fcc029a4044489d6ced93cffaa2cc9da",
+        "size": 521,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-02",
+    "evidence": [
+      {
+        "sha256": "53779994667839d98ac6fc39af81867f2b6b69b5d9e4b21c9991ddcc94f9a62a",
+        "size": 280,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-03",
+    "evidence": [
+      {
+        "sha256": "cda861cd32d789c7d70c70765651848230ccb10515adb37d6e5a4b52990ee9b6",
+        "size": 47626,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "cda861cd32d789c7d70c70765651848230ccb10515adb37d6e5a4b52990ee9b6",
+        "size": 47626,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "2444f568e57ce220e8760a6489d1ea6414d1e16259ec3ef1681ba083f3afe322",
+        "size": 188,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-04",
+    "evidence": [
+      {
+        "sha256": "c49533b800da576dc1d67790ce6a8cde5a449382a234580b9d0c2ad97c433000",
+        "size": 47707,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "7b72db9b9e44445c746616de53756b47512d79ca618448f2749bebe369db0069",
+        "size": 47722,
+        "mime": "image/png"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-05",
+    "evidence": [
+      {
+        "sha256": "1a3468d3e8c3380cf58cc6834aea3ab503e151214c33ce3e0ab8f6577b79a64c",
+        "size": 46802,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "8119b32568bc7a8489d50b5304a76f09716dd2aaa883d97a6b0a335a2a500e17",
+        "size": 47648,
+        "mime": "image/png"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-06",
+    "evidence": [
+      {
+        "sha256": "f5a4159d1634efde37f183a62091d90161c41199d74f21b791f767b95b31f661",
+        "size": 35233,
+        "mime": "image/png"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-07",
+    "evidence": [
+      {
+        "sha256": "4040a94d526ae879e6c98f863fc31a341f3f81a0b458b938fe2afb1e6074d564",
+        "size": 32720,
+        "mime": "image/png"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-08",
+    "evidence": [
+      {
+        "sha256": "5ab44710e4f3f37fe943b436805854d88a64b9901888fe59ec50883ee299f46d",
+        "size": 34570,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "e87c0a5a3b01dc42bbffb32c616712ba40bb4cf8794fd1193072800ecb5c2cbb",
+        "size": 163642,
+        "mime": "audio/wav"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-09",
+    "evidence": [
+      {
+        "sha256": "9ac2b2538cb1fe701ef21e2fad8218a380d5208e4e0c8052c20ef5d1aced5caa",
+        "size": 46304,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "81ddb1cce642617ce3cdb22e7b093d3d1eb0ef09b52ce416a4f911fcb6d4b59e",
+        "size": 255,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-10",
+    "evidence": [
+      {
+        "sha256": "26f8a8e6c0d5e32c429bdb544a53b1d1a3c9a1b44000dd373afd69f5cfd01936",
+        "size": 451,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-11",
+    "evidence": [
+      {
+        "sha256": "0f1b418d3ca2f632e22a5dac9696ecbff0e9923019901d4096e97a141e8b083c",
+        "size": 286,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-12",
+    "evidence": [
+      {
+        "sha256": "6f86896b285eea0e3b1c14dcb6c5d96e9bde260659e2f03cac784bd62b540d53",
+        "size": 219,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-13",
+    "evidence": [
+      {
+        "sha256": "f626e6a42c71e8161a950df0b1b5ecff6b7eab151ed4a8610c39dd6966517c78",
+        "size": 201,
+        "mime": "text/plain"
+      }
+    ]
+  },
+  {
+    "caseId": "NF-14",
+    "evidence": [
+      {
+        "sha256": "cb3771ec39dde2ed440663393a9ecc05057231a40baae8210c4853c10577e28d",
+        "size": 45640,
+        "mime": "image/png"
+      },
+      {
+        "sha256": "20736cd73514a047eeb7a967193510e2629f5bf95b30eca27c58802801dbd519",
+        "size": 45832,
+        "mime": "image/png"
+      }
+    ]
+  }
+]

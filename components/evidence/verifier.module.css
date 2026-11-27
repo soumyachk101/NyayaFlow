@@ -1,0 +1,56 @@
+/**
+ * [INPUT]: Uses the ink, warm paper, teal and amber palette from the product design guide.
+ * [OUTPUT]: Styles verifier controls, file comparisons and the E4 demonstration.
+ * [POS]: Keeps the independent verifier readable on narrow screens and with keyboard navigation.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+.page {
+  min-height: 100vh;
+  background: #f7f5f0;
+  color: #142334;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.content { max-width: 52rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
+.header a { display: inline-flex; align-items: center; min-height: 44px; color: #116b66; text-decoration: underline; }
+.header h1 { margin: 1.5rem 0 .5rem; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; font-weight: 650; }
+.page h2 { margin: 0 0 .5rem; font-size: 1.4rem; line-height: 1.3; font-weight: 650; }
+.page h3 { margin-bottom: .35rem; font-weight: 650; }
+.panel, .demo { margin-top: 1.75rem; padding: clamp(1rem, 4vw, 2rem); background: white; border: 1px solid #c8d0cc; border-radius: 12px; }
+.limits { margin: 1.75rem 0; }
+.limits h2 { font-size: 1.15rem; }
+.controls { min-width: 0; margin: 1rem 0 0; padding: 0; border: none; }
+.controls legend, .pickers label { font-weight: 600; }
+.modes, .actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.modes label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.modes input { accent-color: #116b66; }
+.pickers { display: grid; gap: 1rem; margin: 1rem 0; }
+.pickers label { display: grid; min-width: 0; gap: .3rem; }
+.pickers input { width: 100%; min-height: 44px; font: inherit; font-weight: 400; }
+.pickers input::file-selector-button, .primary, .secondary {
+  min-height: 44px; padding: .5rem 1rem; border: 1px solid #718781; border-radius: 8px; cursor: pointer; font: inherit;
+}
+.pickers input::file-selector-button { margin-right: .6rem; background: #f7f5f0; color: #142334; }
+.primary { margin-top: 1rem; border-color: #116b66; background: #116b66; color: white; font-weight: 600; }
+.secondary { background: white; color: #145d59; font-weight: 600; }
+.page button:disabled { opacity: .55; cursor: default; }
+.page :focus-visible { outline: 3px solid #116b66; outline-offset: 3px; }
+.caption, .kicker, .digest dt { color: #465653; }
+.kicker { margin-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+.actions, .demoResult, .results, .documents { margin-top: 1rem; }
+.results { border-top: 1px solid #c8d0cc; padding-top: 1rem; }
+.resultList { margin: .75rem 0 0; padding: 0; list-style: none; }
+.comparison { padding: .75rem 0; overflow-wrap: anywhere; }
+.resultList li + li { border-top: 1px solid #d8dfdc; }
+.fileHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1rem; }
+.outcome { color: #744300; font-weight: 650; }
+.outcome[data-status="match"] { color: #116b66; }
+.digests { display: grid; gap: .625rem; margin-top: .625rem; }
+.digest { min-width: 0; }
+.digest dt { font-size: .875rem; }
+.digest dd { margin: 0; }
+.digest code { font: .875rem/1.55 ui-monospace, monospace; overflow-wrap: anywhere; }
+.documents summary { cursor: pointer; }
+.documents ul { padding-left: 1.5rem; list-style: disc; }
+.error { margin-top: 1rem; padding: .75rem 1rem; border-left: 3px solid #9a5500; background: #fff3dd; color: #673b00; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

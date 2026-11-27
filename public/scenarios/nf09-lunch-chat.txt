@@ -1,0 +1,4 @@
+SYNTHETIC DEMO - NOT A REAL TRANSACTION
+26 Nov 2026 | Times in IST
+13:09 | আমি: দুপুরের খাবারের আমার ভাগটা পাঠালাম।
+13:10 | বন্ধু: পেয়েছি, ধন্যবাদ!

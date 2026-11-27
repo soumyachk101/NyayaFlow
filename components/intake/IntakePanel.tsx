@@ -1,0 +1,123 @@
+/**
+ * [INPUT]: Receives the capture list, synthetic sample options and case operations from CaseWorkspace.
+ * [OUTPUT]: Exports IntakePanel with local evidence controls and the explicit Gemini consent sheet.
+ * [POS]: Keeps unsaved text local and opens consent only for a known synthetic selection.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+"use client";
+
+import { useRef, useState } from "react";
+import type { CaseRecord, Evidence } from "@/lib/domain";
+import { WorkspaceDialog } from "./WorkspaceDialog";
+import type { OpenSource } from "@/components/review/SourceViewer";
+
+export const mediaTypes = "image/png,image/jpeg,image/webp,audio/wav,audio/x-wav,audio/mpeg,audio/mp4,audio/webm,text/plain,.txt";
+export type IntakePhase = "idle" | "loading" | "hashing" | "analyzing";
+type Props = {
+  record: CaseRecord;
+  phase: IntakePhase;
+  error: string;
+  retry: boolean;
+  pendingFiles: string[];
+  scenario: string | null;
+  choices: { id: string; label: string }[];
+  selected: Evidence[];
+  select: (id: string) => void;
+  isSupplied: (item: Evidence) => boolean;
+  liveAllowed: boolean;
+  replayAllowed: boolean;
+  open: OpenSource;
+  addFiles: (files: File[]) => void;
+  addText: (text: string) => Promise<boolean>;
+  remove: (id: string) => void;
+  chooseScenario: (id: string) => void;
+  cancel: () => void;
+  manual: () => void;
+  replay: () => void;
+  analyze: (consentedRevision: number) => void;
+};
+
+export function IntakePanel(p: Props) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [pasted, setPasted] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [sample, setSample] = useState(p.scenario || "NF-01");
+  const [consentRevision, setConsentRevision] = useState<number | null>(null);
+  const [replace, setReplace] = useState(false);
+  const busy = p.phase !== "idle";
+  const hasEvidence = p.record.evidence.length > 0;
+  const load = () => { setPasted(""); setReplace(false); p.chooseScenario(sample); };
+  return <div className="cw-intake-grid">
+    <section className="cw-sheet">
+      <h2>Gather your evidence</h2>
+      <p>Choose the files you want to keep together. You can also write your account without adding evidence.</p>
+      <div className={`cw-drop ${dragging ? "cw-dragging" : ""}`}
+        onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={e => { e.preventDefault(); setDragging(false); if (!busy && e.dataTransfer.files.length) p.addFiles(Array.from(e.dataTransfer.files)); }}>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4.5 10.5h9l2.5 3h11.5v12h-23zM5.5 10V7h8l3 3h9v3" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
+        </svg>
+        <strong>Drop evidence here</strong>
+        <span>Images, audio or UTF-8 text · up to 5 MiB per file</span>
+        <input ref={picker} type="file" aria-label="Evidence files" accept={mediaTypes} multiple hidden
+          onChange={e => { p.addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+        <button type="button" className="cw-button" disabled={busy} onClick={() => picker.current?.click()}>Choose files</button>
+      </div>
+      <details className="cw-paste"><summary>Paste a text copy</summary>
+        <label className="cw-field">Text as supplied
+          <textarea rows={5} maxLength={16000} value={pasted} disabled={busy} onChange={e => setPasted(e.target.value)} />
+        </label>
+        <button type="button" disabled={!pasted.length || busy} onClick={async () => { if (await p.addText(pasted)) setPasted(""); }}>Add text to case</button>
+      </details>
+      {(hasEvidence || p.pendingFiles.length > 0) && <section className="cw-inventory"><h3>Evidence inventory</h3>
+        <ul>{p.record.evidence.map(entry => <li key={entry.id}>
+          <div><strong>{entry.filename}</strong><span className="cw-meta">{entry.id} · {(entry.size / 1024).toFixed(1)} KiB · SHA-256 recorded</span>
+            {p.isSupplied(entry) ? <label className="cw-check"><input type="checkbox" disabled={busy}
+              checked={p.selected.some(item => item.id === entry.id)} onChange={() => p.select(entry.id)} />
+              <span>Include {entry.filename} in analysis</span></label> : <span className="cw-meta">Local review only</span>}
+          </div>
+          <div className="cw-row"><button type="button" className="cw-link" onClick={() => p.open(entry.id)}>Preview</button>
+            <button type="button" className="cw-link" disabled={busy} aria-label={`Remove ${entry.filename}`} onClick={() => p.remove(entry.id)}>Remove</button></div>
+        </li>)}{p.pendingFiles.map((name, i) => <li key={i}>{name}<span>Preserving bytes…</span></li>)}</ul>
+      </section>}
+      <p className="cw-status" role="status">{({ idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" })[p.phase]}</p>
+      {p.error && <p className="cw-warning" role="alert">{p.error}</p>}
+      <div className="cw-row cw-controls">
+        <button type="button" className="cw-primary" disabled={busy} onClick={p.manual}>Continue with manual review</button>
+        {busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
+      </div>
+    </section>
+    <aside className="cw-side">
+      <section><h2>Work with a sample</h2><p>Explore a fictional case using supplied evidence.</p>
+        <label className="cw-field">Synthetic scenario
+          <select value={sample} disabled={busy} onChange={e => setSample(e.target.value)}>
+            {p.choices.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={busy} onClick={() => hasEvidence || pasted ? setReplace(true) : load()}>Load sample evidence</button>
+        {p.scenario && <p className="cw-meta">Loaded sample · {p.scenario}</p>}
+      </section>
+      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section><h3>Sample review options</h3>
+        {p.scenario && <><button type="button" disabled={!p.replayAllowed || busy} onClick={p.replay}>Use labelled replay</button>
+          <p>Replay uses the prepared extraction on this device. It requires the complete, selected sample.</p></>}
+        <button type="button" disabled={!p.liveAllowed || busy} onClick={() => setConsentRevision(p.record.revision)}>
+          {p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>
+        <p>Live extraction uses the supplied synthetic files you select. Other files stay on this device.</p>
+      </section>}
+      <section><h3>Private to this tab</h3><p>Refresh or quick exit clears this workspace. Keep a copy of your originals somewhere safe.</p></section>
+    </aside>
+    {consentRevision === p.record.revision && p.liveAllowed && !busy && <WorkspaceDialog title="Send this evidence to Gemini?" onDismiss={() => setConsentRevision(null)}>
+      <p>NyayaFlow will send the complete contents of these synthetic files through its analysis server to Google Gemini to extract a timeline and payment details.</p>
+      <ul>{p.selected.map(item => <li key={item.id}>{item.id} · {item.filename} · {(item.size / 1024).toFixed(1)} KiB</li>)}</ul>
+      <p>Google may process or retain the request. Closing the tab cannot recall bytes already sent.</p>
+      <div className="cw-row"><button type="button" onClick={() => setConsentRevision(null)}>Keep local</button>
+        <button type="button" className="cw-primary" onClick={() => { setConsentRevision(null); p.analyze(consentRevision); }}>I consent. Send synthetic evidence</button></div>
+    </WorkspaceDialog>}
+    {replace && <WorkspaceDialog title="Replace this intake?" onDismiss={() => setReplace(false)}>
+      <p>Loading {sample} clears the current case and any unsaved text in this tab.</p>
+      <div className="cw-row"><button type="button" onClick={() => setReplace(false)}>Keep current case</button>
+        <button type="button" onClick={load}>Replace with sample</button></div>
+    </WorkspaceDialog>}
+  </div>;
+}

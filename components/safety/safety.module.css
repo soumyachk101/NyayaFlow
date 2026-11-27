@@ -1,0 +1,145 @@
+/**
+ * [INPUT]: Uses the shared palette, control sizes and gutter from app/globals.css.
+ * [OUTPUT]: Styles the safety masthead, telephone actions and native help dialog.
+ * [POS]: SafetyShell, SafetyControls and SafetyDialog share this module.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.headerInner, .disclosure {
+  width: min(calc(100% - 2 * var(--gutter)), 68rem);
+  margin-inline: auto;
+}
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-top: .65rem;
+}
+.wordmark, .actions, .urgent, .exit, .languageLink, .portal { display: inline-flex; align-items: center; }
+.wordmark {
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 730;
+  letter-spacing: -.055em;
+}
+.wordmark svg, .wordmark span span { color: var(--teal); }
+.actions { flex-wrap: wrap; gap: .5rem; }
+.urgent, .exit {
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  border-radius: .65rem;
+  padding: .4rem .85rem;
+  font-weight: 650;
+}
+.urgent { border: 1px solid var(--teal); color: var(--teal); }
+.urgent:hover { background: var(--tint); }
+.exit { background: var(--ink); color: white; }
+.exit:hover { background: #304357; }
+.disclosure {
+  padding-block: .35rem .6rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  text-align: end;
+}
+.contacts { margin-top: 1.15rem; }
+.contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.contactLabel { display: block; color: var(--ink); font-size: .9375rem; font-weight: 600; }
+.contact strong {
+  display: block;
+  width: fit-content;
+  font-size: clamp(2.25rem, 4.1vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -.05em;
+  color: var(--teal);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.contact strong.emergencyNumber { color: var(--danger); }
+.contact:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
+.callIcon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--teal);
+}
+.contacts p { margin: .4rem 0 1rem; color: var(--muted); }
+.languageLink, .portal {
+  min-height: 44px;
+  flex-wrap: wrap;
+  gap: .35rem;
+  color: var(--teal);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.languageLink { font-size: .9375rem; }
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 1.5rem), 36rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.dialog:modal, .dialog::backdrop { overscroll-behavior: contain; }
+.dialog::backdrop { overflow: hidden; background: rgb(20 35 52 / 48%); }
+.dialogBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .7rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.dialogBody { padding: 1.25rem; }
+.dialogBody h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.04em; }
+.dialogBody h3 { margin-top: 1rem; font-weight: 700; }
+.dialogBody .callIcon { background: var(--tint); }
+.guidance { margin-block: 1rem; border-block: 1px solid var(--line); padding-block: 1rem; }
+.guidance label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.guidance p { margin-block: .55rem .85rem; }
+.guidance .voiceStatus:empty { margin: 0; }
+.trace { margin-top: .65rem; }
+.trace summary { min-height: 44px; padding-block: .6rem; cursor: pointer; font-weight: 650; }
+.trace p { color: var(--muted); }
+
+@media (max-width: 32rem) {
+  .headerInner { gap: .25rem; padding-top: .35rem; }
+  .wordmark { gap: .15rem; }
+  .wordmark svg { width: 1.15rem; }
+  .actions { gap: .3rem; }
+  .urgent, .exit { gap: .25rem; padding-inline: .45rem; font-size: .875rem; }
+  .actions .urgent svg { display: none; }
+  .disclosure { padding-block: .2rem .45rem; text-align: start; line-height: 1.35; }
+  .contact { padding-top: .6rem; }
+  .contacts p { margin-bottom: .7rem; }
+}
