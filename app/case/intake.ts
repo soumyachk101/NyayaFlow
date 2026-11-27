@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Uses the evidence byte limits, capture API and pinned synthetic digests.
- * [OUTPUT]: Captures original Files, identifies supplied samples and resets derived case fields.
+ * [INPUT]: Uses evidence limits, capture API, pinned digests and generated recipes.
+ * [OUTPUT]: Captures Files, identifies eligible synthetic evidence and resets derived case fields.
  * [POS]: CaseWorkspace keeps this evidence and its custody history in browser memory.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -9,6 +9,7 @@ import { createCase, type CaseRecord, type Evidence, type ValidatedExtraction } 
 import { captureEvidence, EvidenceError, recordCapture, recordHash, type CustodyEvent } from "@/lib/evidence";
 import { limits } from "@/lib/evidence/manifest";
 import { CATALOG_VERSION } from "@/lib/legal/catalog";
+import type { SyntheticRecipe } from "@/lib/fixtures/generated";
 
 type Original = { id: string; file: File };
 export type Sample = { id: string; hashes: Map<string, string>; extraction: ValidatedExtraction };
@@ -18,10 +19,11 @@ export type Intake = {
   custody: CustodyEvent[];
   selected: string[];
   sample: Sample | null;
+  generated: Map<string, { recipe: SyntheticRecipe; sha256: string }>;
 };
 
 export function newIntake(kind: CaseRecord["kind"]): Intake {
-  return { record: createCase(kind, CATALOG_VERSION), originals: new Map(), custody: [], selected: [], sample: null };
+  return { record: createCase(kind, CATALOG_VERSION), originals: new Map(), custody: [], selected: [], sample: null, generated: new Map() };
 }
 
 export function clearResults(record: CaseRecord, evidence = record.evidence): CaseRecord {
@@ -35,6 +37,10 @@ export function clearResults(record: CaseRecord, evidence = record.evidence): Ca
 const signatures = new Set(supplied.flatMap(sample => sample.evidence.map(file => `${file.mime}/${file.size}/${file.sha256}`)));
 export function isSupplied(item: Evidence) {
   return signatures.has(`${item.mime}/${item.size}/${item.sha256}`);
+}
+
+export function isEligible(intake: Intake, item: Evidence) {
+  return isSupplied(item) || intake.generated.get(item.id)?.sha256 === item.sha256;
 }
 
 export function intactSample(intake: Intake) {

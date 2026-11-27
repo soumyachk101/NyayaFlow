@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Receives route choices, local fixtures, intake operations and review revisions.
- * [OUTPUT]: Exports CaseWorkspace, the browser owner of originals, custody and case stages.
+ * [INPUT]: Receives route choices, synthetic generators, local fixtures, intake operations and review revisions.
+ * [OUTPUT]: Exports CaseWorkspace, the browser owner of the pasted draft, originals, custody and case stages.
  * [POS]: Binds explicit consent to one operation. Only a confirmed current revision reaches ActionBoard.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -18,8 +18,9 @@ import { hasCurrentReview } from "@/lib/actions";
 import { applyExtraction, confirmReview, type CaseRecord, type Ref } from "@/lib/domain";
 import { EvidenceError, recordReview } from "@/lib/evidence";
 import { loadScenario, scenarios } from "@/lib/fixtures";
+import { generateSynthetic, type SyntheticRecipe } from "@/lib/fixtures/generated";
 import { AnalysisError, analyzeSelection } from "./analyze";
-import { capture, clearResults, intactSample, isSupplied, newIntake, type Intake } from "./intake";
+import { capture, clearResults, intactSample, isEligible, newIntake, type Intake } from "./intake";
 
 const choices = scenarios.map(({ id, title }) => ({ id, label: `${id} · ${title}` }));
 const stages = { intake: "Evidence intake", review: "Review your case", actions: "Actions and downloads" } as const;
@@ -29,6 +30,7 @@ const heroTranscript = "Synthetic demo. Not a real transaction. Evidence E three
 
 export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: string | null }) {
   const [intake, setIntake] = useState<Intake | null>(null);
+  const [pasted, setPasted] = useState("");
   const [exited, setExited] = useState(false);
   const current = useRef<Intake | null>(null);
   const work = useRef<AbortController | null>(null);
@@ -91,7 +93,7 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
       current.current = null;
     };
     const exit = () => {
-      release(); setExited(true); setIntake(null); setSource(null); setChangingEvidence(false); setPending([]); setError(""); setRetry(false); setPhase("idle");
+      release(); setExited(true); setIntake(null); setPasted(""); setSource(null); setChangingEvidence(false); setPending([]); setError(""); setRetry(false); setPhase("idle");
     };
     window.addEventListener(EXIT_EVENT, exit);
     queueMicrotask(() => {
@@ -112,7 +114,8 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
   if (!intake) return <main className="cw-workspace" aria-busy={!exited}><p role="status">{exited ? "Workspace cleared." : "Opening workspace…"}</p></main>;
   const { record, sample, originals } = intake;
   const selected = record.evidence.filter(item => intake.selected.includes(item.id));
-  const liveAllowed = selected.length > 0 && selected.every(isSupplied);
+  const eligible = (item: CaseRecord["evidence"][number]) => isEligible(intake, item);
+  const liveAllowed = selected.length > 0 && selected.every(eligible);
   const replayAllowed = intactSample(intake);
   const sameIntake = () => current.current === intake && !work.current;
   const open: OpenSource = (id, ref) => {
@@ -136,6 +139,25 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
     } finally { finish(op); }
   }
 
+  async function addGenerated(scenario: SyntheticRecipe["scenario"], payment: SyntheticRecipe["payment"]) {
+    if (!intake || !sameIntake()) return;
+    const recipe: SyntheticRecipe = { scenario, payment, seed: crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000 };
+    const file = new File([generateSynthetic(recipe)], "synthetic-generated.txt", { type: "text/plain" });
+    const id = `E-${crypto.randomUUID()}`;
+    const op = begin("hashing");
+    setPending([file.name]);
+    try {
+      const next = await capture(intake, [{ id, file }], op.signal);
+      if (op.signal.aborted) return;
+      const item = next.record.evidence.find(entry => entry.id === id)!;
+      const generated = new Map(next.generated);
+      generated.set(id, { recipe, sha256: item.sha256 });
+      publish({ ...next, generated, selected: [...next.selected, id] });
+    } catch (cause) {
+      if (!op.signal.aborted) setError(cause instanceof EvidenceError ? cause.message : "Could not create synthetic evidence. Try again.");
+    } finally { finish(op); }
+  }
+
   function cancel() {
     const analyzing = phase === "analyzing";
     stop(); setPending([]); setPhase("idle"); setRetry(analyzing);
@@ -145,11 +167,13 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
     if (!intake || !sameIntake()) return;
     const files = new Map(originals);
     files.delete(id);
-    publish({ ...intake, originals: files, selected: intake.selected.filter(value => value !== id), record: clearResults(record, record.evidence.filter(item => item.id !== id)) });
+    const generated = new Map(intake.generated);
+    generated.delete(id);
+    publish({ ...intake, generated, originals: files, selected: intake.selected.filter(value => value !== id), record: clearResults(record, record.evidence.filter(item => item.id !== id)) });
     setSource(null); setError(""); setRetry(false);
   }
   function select(id: string) {
-    if (!intake || !sameIntake() || !record.evidence.some(item => item.id === id && isSupplied(item))) return;
+    if (!intake || !sameIntake() || !record.evidence.some(item => item.id === id && eligible(item))) return;
     const ids = intake.selected.includes(id) ? intake.selected.filter(value => value !== id) : [...intake.selected, id];
     publish({ ...intake, selected: ids, record: clearResults(record) });
     setError(""); setRetry(false);
@@ -201,9 +225,9 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
       <p>{kindLabels[record.kind]}{stage !== "intake" && <> · {modeLabels[record.extractionMode]} · Revision {record.revision}</>}</p>
     </div>{stage === "review" && <button type="button" onClick={() => setChangingEvidence(true)}>Change evidence</button>}</header>
     {stage === "intake" && <IntakePanel key={record.caseId} record={record} phase={phase} error={error} retry={retry} pendingFiles={pending}
-      scenario={sample?.id ?? null} choices={choices} selected={selected} select={select} isSupplied={isSupplied} liveAllowed={liveAllowed} replayAllowed={replayAllowed}
-      open={open} addFiles={addFiles} addText={value => addFiles([new File([value], "pasted-text.txt", { type: "text/plain" })])}
-      chooseScenario={chooseScenario} remove={remove} cancel={cancel} manual={() => { if (sameIntake()) enterReview(record); }} replay={replay} analyze={analyze} />}
+      scenario={sample?.id ?? null} choices={choices} selected={selected} select={select} isSupplied={eligible} liveAllowed={liveAllowed} replayAllowed={replayAllowed}
+      open={open} addFiles={addFiles} pasted={pasted} setPasted={setPasted} addText={value => addFiles([new File([value], "pasted-text.txt", { type: "text/plain" })])}
+      chooseScenario={chooseScenario} addGenerated={addGenerated} remove={remove} cancel={cancel} manual={() => { if (sameIntake()) enterReview(record); }} replay={replay} analyze={analyze} />}
     {stage === "review" && <>
       {error && <p className="cw-warning" role="alert">{error}</p>}
       <CaseReview record={record} onChange={next => {

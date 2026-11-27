@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Uses verified original bytes, per-part IDs, the domain schema and an SDK adapter.
- * [OUTPUT]: Returns source-checked candidate facts, the configured model ID and an available provider version.
- * [POS]: Extraction sends one user turn, with no legal tools or replay path.
+ * [OUTPUT]: Returns candidate facts with uniquely located text quotations, the configured model ID and an available provider version.
+ * [POS]: Extraction rejects unsupported text citations; image and audio locations remain model claims.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { Part } from "@google/genai";
@@ -37,18 +37,18 @@ export async function extract(generate: Generate, model: string, items: Evidence
       check(item && ref.locator.startsWith(item.mime.split("/")[0] + ":"), "INVALID_MODEL_OUTPUT");
       const text = lines.get(ref.evidenceId);
       if (!text) return;
-      const [first, last = first] = ref.locator.slice("text:lines ".length).split("-").map(Number);
-      if (first >= 1 && last <= text.length &&
-          (!ref.excerpt || text.slice(first - 1, last).join(" ").includes(ref.excerpt))) return;
       const excerpt = ref.excerpt;
-      const matches = excerpt ? text.flatMap((line, i) => line.includes(excerpt) ? [i + 1] : []) : [];
-      if (matches.length === 1) {
-        ref.locator = "text:lines " + matches[0];
-      } else {
-        // Keep the model's attribution to this file, without a false quotation or line number.
-        ref.locator = "text:lines 1-" + text.length;
-        ref.excerpt = null;
+      check(excerpt, "INVALID_MODEL_OUTPUT");
+      const joined = text.join(" ");
+      const start = joined.indexOf(excerpt);
+      check(start !== -1 && joined.indexOf(excerpt, start + 1) === -1, "INVALID_MODEL_OUTPUT");
+      let offset = 0, first = 1, last = 1;
+      for (const [index, line] of text.entries()) {
+        if (offset <= start) first = index + 1;
+        if (offset <= start + excerpt.length - 1) last = index + 1;
+        offset += line.length + 1;
       }
+      ref.locator = "text:lines " + first + (last === first ? "" : "-" + last);
     }
     for (const event of extraction.events) [...event.description.refs, ...event.occurredAt.refs].forEach(locate);
     for (const tx of extraction.transactions) for (const field of transactionFields) tx[field]?.refs.forEach(locate);

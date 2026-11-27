@@ -1,11 +1,12 @@
 /**
- * [INPUT]: Reads multipart evidence, its declared index and SHA-256, and the bundled fixture manifest.
+ * [INPUT]: Reads multipart evidence, declared indices and hashes, pinned fixtures and bounded synthetic recipes.
  * [OUTPUT]: Returns verified IDs and original media bytes eligible for a single provider call.
  * [POS]: Final evidence boundary before lib/gemini constructs provider parts.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import { createHash } from "node:crypto";
 import supplied from "../../data/legal/synthetic-evidence.json";
+import { generateSynthetic, parseSyntheticRecipe } from "../fixtures/generated";
 import { attestation, MiB } from "./config";
 import { check, exactKeys, parseJson, safeId, utf8 } from "./http";
 import { field, type FormPart } from "./multipart";
@@ -67,8 +68,11 @@ export async function evidenceParts(parts: FormPart[], local: boolean): Promise<
   const result: EvidencePart[] = [];
   const allowlist = local ? null : shippedHashes;
   for (const entry of metadata) {
-    check(exactKeys(entry, ["evidenceId", "fileIndex", "sha256"]));
+    const generated = exactKeys(entry, ["evidenceId", "fileIndex", "sha256", "recipe"]);
+    check(generated || exactKeys(entry, ["evidenceId", "fileIndex", "sha256"]));
     const { evidenceId, fileIndex, sha256 } = entry;
+    const recipe = generated ? parseSyntheticRecipe(entry.recipe) : null;
+    check(!generated || recipe);
     check(safeId(evidenceId) && !ids.has(evidenceId));
     check(fileIndex === null || (typeof fileIndex === "number" && Number.isSafeInteger(fileIndex) && fileIndex >= 0 && fileIndex < files.length));
     check(!indices.has(fileIndex) && typeof sha256 === "string" && /^[\da-f]{64}$/.test(sha256));
@@ -86,7 +90,12 @@ export async function evidenceParts(parts: FormPart[], local: boolean): Promise<
       hash = digest(bytes);
     }
     check(mediaMatches(mime, bytes), "UNSUPPORTED_MEDIA");
-    check(hash === sha256 && (!allowlist || allowlist.has(mime + "/" + hash)));
+    check(hash === sha256);
+    if (recipe) {
+      check(mime === "text/plain" && bytes.equals(Buffer.from(generateSynthetic(recipe), "utf8")));
+    } else {
+      check(!allowlist || allowlist.has(mime + "/" + hash));
+    }
     ids.add(evidenceId);
     indices.add(fileIndex);
     result.push({ evidenceId, mime, bytes });

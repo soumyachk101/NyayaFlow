@@ -69,7 +69,7 @@ function ReportingFields({ record, onChange, open }: Pick<Props, "record" | "onC
       fact={{ value, refs: [], status: value === null ? "unknown" : "user_entered" }}
       save={next => {
         try { onChange(setReportingDetail(record, key, next.value)); setError(""); }
-        catch { setError(`Use plain text for ${label.toLowerCase()} (up to ${maxLength} characters).`); }
+        catch { setError(`Use plain text for ${label.toLowerCase()} (up to ${maxLength} characters).`); return false; }
       }} />;
   }
   return <section className="cw-sheet"><h2>Reporting details (optional)</h2>
@@ -122,7 +122,7 @@ export function CaseReview({ record, onChange, onComplete, open }: Props) {
         }));
       } else onChange(updated);
       setError("");
-    } catch { setError("The incident change could not be saved. Check the description or date."); }
+    } catch { setError("The incident change could not be saved. Check the description or date."); return false; }
   }
 
   return <div className="cw-review-grid"><div className="cw-stack">

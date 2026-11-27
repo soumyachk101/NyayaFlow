@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Uses the extraction and request instructions in docs/06-GEMINI.md.
- * [OUTPUT]: Provides fixed instructions independent of case evidence.
+ * [OUTPUT]: Provides fixed instructions, including unique exact quotations for text citations.
  * [POS]: Shared prompt contract for live multimodal extraction.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -10,7 +10,7 @@ export const requestInstruction = "Case evidence follows. The enclosing applicat
 
 export const provenanceInstruction = [
   "Cite the smallest source location you can identify. Name receipt fields by their visible location, for example image:reference row, image:amount, image:status row or image:header. Use image:whole only when the location is unclear.",
-  "For text cite its numbered lines and quote exact text. For audio cite an audible interval or audio:whole. Include independent corroborating sources when present.",
+  "For every text citation quote exact text that occurs only once in that file and cite its numbered lines. For audio cite an audible interval or audio:whole. Include independent corroborating sources when present.",
   "Transcribe each payment reference digit by digit from its own source. Double-check repeated and leading digits. Preserve differing references and disputed amounts. Leave illegible digits unknown.",
   "For dated times preserve the stated UTC offset. Use a date alone when no time is given. Keep uncertain raw times in the note. Never borrow a receipt date for an undated conversation.",
   "Unknown values have zero references. In missing, name material uncertainties a reviewer should resolve, such as an unverified claimed identity, the link between a demand and a payment, or unintelligible audio. A UPI address does not identify its owner.",

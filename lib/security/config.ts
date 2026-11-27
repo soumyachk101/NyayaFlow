@@ -26,7 +26,7 @@ export function settings(env: NodeJS.ProcessEnv = process.env) {
     && !(mode === "live" && appEnv === "production" && rateMode !== "managed");
   return {
     mode, appEnv, maxBytes, model, key, rateMode, managedUrl, managedToken, valid,
-    origin: env.APP_ORIGIN, catalogVersion: env.LEGAL_CATALOG_VERSION?.trim() || catalog.catalogVersion,
+    origin: env.APP_ORIGIN, nodeEnv: env.NODE_ENV, catalogVersion: env.LEGAL_CATALOG_VERSION?.trim() || catalog.catalogVersion,
     configured: valid && mode === "live" && Boolean(key) && /^gemini-(?:[\w.]+-)*flash(?:-[\w.]+)*$/.test(model),
   };
 }
@@ -38,6 +38,6 @@ export function requireOrigin(request: Request, config: Settings) {
   const expected = config.origin || new URL(request.url).origin;
   check(origin && origin === expected && /^https?:\/\//.test(origin) && new URL(origin).origin === origin);
   check(request.headers.get("sec-fetch-site") !== "cross-site");
-  return config.appEnv === "local" && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname)
-    && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname);
+  return config.appEnv === "local" && config.nodeEnv !== "production" && Boolean(config.origin)
+    && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(config.origin!).hostname);
 }

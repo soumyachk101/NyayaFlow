@@ -8,10 +8,10 @@ import { extract } from "@/lib/gemini/extract";
 import { googleGenerate } from "@/lib/gemini/google";
 import { withProvider } from "@/lib/gemini/provider";
 import { evidenceParts, readEnvelope } from "@/lib/security/evidence";
-import { check, failure, json, readBody } from "@/lib/security/http";
+import { failure, json, readBody } from "@/lib/security/http";
 import { boundaryFor, splitForm } from "@/lib/security/multipart";
 import { createOperations } from "@/lib/security/operations";
-import { admit } from "@/lib/security/request";
+import { admit, chargeValidated } from "@/lib/security/request";
 
 export const runtime = "nodejs";
 const startOperation = createOperations();
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     const envelope = readEnvelope(parts);
     operationId = envelope.operationId;
     const items = await evidenceParts(parts, local);
-    check(config.configured, "NOT_CONFIGURED");
+    await chargeValidated(config, request.signal);
     const operation = startOperation(envelope.caseId, operationId, request.signal);
     try {
       const result = await withProvider(operation.signal, 30_000, signal =>

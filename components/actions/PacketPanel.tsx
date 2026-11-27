@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Receives a reviewed case revision, retained originals and custody events.
- * [OUTPUT]: Exports PacketPanel for selecting attachments, reading generated drafts and downloading individual artifacts.
- * [POS]: Shows draft text without opening a PDF viewer. Releases download URLs on close or exit.
+ * [OUTPUT]: Exports PacketPanel for selecting attachments, tracking preparation, reading drafts and downloading individual artifacts.
+ * [POS]: Preserves the workspace when opening the verifier. Shows draft text without a PDF viewer and releases download URLs on close or exit.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -47,6 +47,8 @@ export function PacketPanel({ record, originals, events }: Props) {
   const [permit, setPermit] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const prepareButton = useRef<HTMLButtonElement>(null);
   const generation = useRef(0);
   const urls = useRef<string[]>([]);
   const revoke = () => { urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current = []; };
@@ -55,12 +57,15 @@ export function PacketPanel({ record, originals, events }: Props) {
     window.addEventListener("nyayaflow:exit", clear);
     return () => { clear(); window.removeEventListener("nyayaflow:exit", clear); };
   }, []);
+  useEffect(() => {
+    if (status === "Preparation cancelled.") prepareButton.current?.focus();
+  }, [status]);
   function close() {
     generation.current++; revoke(); setItems([]); setCurrent(0); setPermit(false); setWorking(false);
   }
   async function prepare() {
     const token = ++generation.current;
-    setWorking(true); setError("");
+    setWorking(true); setError(""); setStatus("Preparing drafts and package…");
     try {
       const packet = await buildPacket(record, originals, selected, events);
       if (generation.current !== token) return;
@@ -70,9 +75,9 @@ export function PacketPanel({ record, originals, events }: Props) {
         const url = URL.createObjectURL(item.blob); urls.current.push(url);
         return { ...item, url };
       });
-      setCurrent(0); setPermit(false); setItems(artifacts);
+      setCurrent(0); setPermit(false); setItems(artifacts); setStatus("Preparation complete.");
     } catch {
-      if (generation.current === token) { revoke(); setError("Could not prepare this revision. Check the selected originals and try again."); }
+      if (generation.current === token) { revoke(); setStatus(""); setError("Could not prepare this revision. Check the selected originals and try again."); }
     } finally {
       if (generation.current === token) setWorking(false);
     }
@@ -88,9 +93,10 @@ export function PacketPanel({ record, originals, events }: Props) {
         <span>{file.id} · {file.filename}<small>{(file.size / 1024).toFixed(1)} KiB</small></span>
       </label>)}</fieldset> : <p>No original files in this case.</p>}
     {error && <p role="alert" className="cw-warning">{error}</p>}
-    <div className="cw-row"><button type="button" className="cw-primary" disabled={working} onClick={prepare}>{working ? "Preparing preview…" : "Preview drafts and package"}</button>
-      {working && <button type="button" onClick={close}>Cancel preparation</button>}</div>
-    <p><a href="/verify">Verify downloaded files against a manifest</a></p>
+    <div className="cw-row"><button ref={prepareButton} type="button" className="cw-primary" disabled={working} onClick={prepare}>{working ? "Preparing preview…" : "Preview drafts and package"}</button>
+      {working && <button type="button" onClick={() => { close(); setStatus("Preparation cancelled."); }}>Cancel preparation</button>}</div>
+    <p className="cw-status" role="status">{status}</p>
+    <p><a href="/verify" target="_blank" rel="noopener noreferrer">Verify downloaded files against a manifest (opens in a new tab)</a></p>
     {item && <WorkspaceDialog title="Preview your downloads" onDismiss={close}>
       <p>{record.caseId} · Revision {record.revision} · {selected.length} selected originals</p>
       <label className="cw-field">Document

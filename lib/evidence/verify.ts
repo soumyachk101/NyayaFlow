@@ -1,5 +1,5 @@
 /**
- * [INPUT]: Reads a strict manifest and bounded local files or the entries from readZip.
+ * [INPUT]: Reads a strict manifest, bounded loose basenames or the entries from readZip.
  * [OUTPUT]: Reports both SHA-256 digests and a result for each expected or extra file.
  * [POS]: Compares original bytes independently of the case workspace and export code.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -41,7 +41,12 @@ async function compare(manifest: EvidenceManifest, files: NamedBlob[], documents
   const supplied = new Map<string, Blob>();
   const seen = new Set<string>();
   for (const { path, file } of files) {
-    assertSafePath(path);
+    if (loose) {
+      if (path.includes("/")) throw new EvidenceError("Unsafe file path. Choose files with plain relative names.");
+      assertSafePath(path.replace(/[%:]/gu, "_"));
+    } else {
+      assertSafePath(path);
+    }
     if (file.size > limits.evidenceFile || (total += file.size) > limits.expandedTotal) {
       throw new EvidenceError("Selected files exceed 5 MiB per file or 24 MiB in total.");
     }

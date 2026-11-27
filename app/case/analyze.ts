@@ -1,12 +1,12 @@
 /**
- * [INPUT]: Receives a consented synthetic selection, an operation ID and a cancellation signal.
+ * [INPUT]: Receives a consented synthetic selection, generated recipes, an operation ID and a cancellation signal.
  * [OUTPUT]: Submits original bytes and returns a live case revision with validated source references.
  * [POS]: CaseWorkspace invokes this boundary only from the intake consent dialog.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import { z } from "zod";
 import { applyExtraction, ValidatedExtractionSchema } from "@/lib/domain";
-import { isSupplied, type Intake } from "./intake";
+import { isEligible, type Intake } from "./intake";
 
 const responseSchema = z.strictObject({
   operationId: z.string(), mode: z.literal("live"), extraction: ValidatedExtractionSchema,
@@ -29,15 +29,15 @@ export class AnalysisError extends Error {}
 
 export async function analyzeSelection(intake: Intake, operationId: string, signal: AbortSignal) {
   const evidence = intake.record.evidence.filter(item => intake.selected.includes(item.id));
-  if (!evidence.length || evidence.length !== intake.selected.length || !evidence.every(isSupplied)) {
-    throw new AnalysisError("Select at least one supplied synthetic file to analyze.");
+  if (!evidence.length || evidence.length !== intake.selected.length || !evidence.every(item => isEligible(intake, item))) {
+    throw new AnalysisError("Select at least one synthetic file to analyze.");
   }
   const form = new FormData();
   form.set("caseId", intake.record.caseId);
   form.set("operationId", operationId);
   form.set("consent", "true");
   form.set("demoAttestation", "synthetic-only");
-  form.set("metadata", JSON.stringify(evidence.map((item, fileIndex) => ({ evidenceId: item.id, fileIndex, sha256: item.sha256 }))));
+  form.set("metadata", JSON.stringify(evidence.map((item, fileIndex) => ({ evidenceId: item.id, fileIndex, sha256: item.sha256, ...(intake.generated.has(item.id) ? { recipe: intake.generated.get(item.id)!.recipe } : {}) }))));
   for (const item of evidence) {
     const file = intake.originals.get(item.id);
     if (!file) throw new AnalysisError("This original is unavailable. Load the sample again.");

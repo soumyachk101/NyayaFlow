@@ -148,6 +148,28 @@ async function pasteAccount(page: Page, account: string) {
 test.describe("Desktop case workflow", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
+  test("generates a new fictional record and sends only that record after consent", async ({ page }) => {
+    await page.goto("/case?kind=unknown", { waitUntil: "networkidle" });
+    await page.getByLabel("Fictional situation").selectOption("loan");
+    await page.getByLabel("Payment outcome").selectOption("pending");
+    await page.getByRole("button", { name: "Generate synthetic text" }).click();
+    await expect(page.getByRole("checkbox", { name: "Include synthetic-generated.txt in analysis" })).toBeChecked();
+    await page.route("**/api/analyze", async route => {
+      const data = route.request().postDataBuffer();
+      if (!data) throw new Error("Missing multipart request.");
+      const form = await new Response(new Uint8Array(data), { headers: { "Content-Type": route.request().headers()["content-type"] } }).formData();
+      const rows = JSON.parse(String(form.get("metadata")));
+      expect(rows).toHaveLength(1);
+      expect(rows[0].recipe).toMatchObject({ scenario: "loan", payment: "pending", seed: expect.any(Number) });
+      const file = form.get("files[]");
+      expect(file).toBeInstanceOf(File);
+      expect(await (file as File).text()).toContain("SYNTHETIC DEMONSTRATION ONLY");
+      await route.fulfill({ json: await liveResponse(route) });
+    });
+    await sendWithConsent(page);
+    await expect(page.getByText(/Live Gemini extraction · Revision/)).toBeVisible();
+  });
+
   test("NF-01 replay exports only E1 and independently verifies the downloaded ZIP", async ({ page }, testInfo) => {
     const downloads: string[] = [];
     page.on("download", download => downloads.push(download.suggestedFilename()));
@@ -211,12 +233,16 @@ test.describe("Desktop case workflow", () => {
     })]);
 
     await preview.getByRole("button", { name: "Close", exact: true }).click();
+    const popup = page.waitForEvent("popup");
     await page.getByRole("link", { name: "Verify downloaded files against a manifest" }).click();
-    await expect(page).toHaveURL(/\/verify$/);
-    await page.getByRole("radio", { name: "ZIP package" }).check();
-    await page.getByLabel("Evidence ZIP", { exact: true }).setInputFiles(path);
-    await page.getByRole("button", { name: "Verify ZIP" }).click();
-    const result = page.getByRole("region", { name: "Comparison results" }).getByRole("listitem");
+    const verifier = await popup;
+    await expect(verifier).toHaveURL(/\/verify$/);
+    await verifier.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: "Actions and downloads", level: 1 })).toBeVisible();
+    await verifier.getByRole("radio", { name: "ZIP package" }).check();
+    await verifier.getByLabel("Evidence ZIP", { exact: true }).setInputFiles(path);
+    await verifier.getByRole("button", { name: "Verify ZIP" }).click();
+    const result = verifier.getByRole("region", { name: "Comparison results" }).getByRole("listitem");
     await expect(result).toHaveCount(1);
     await expect(result.getByText("evidence/E1.png", { exact: true })).toBeVisible();
     await expect(result.getByText("Match", { exact: true })).toBeVisible();

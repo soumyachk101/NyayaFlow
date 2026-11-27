@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fixture from "@/public/demo/fixture.json";
 import { ValidatedExtractionSchema, providerJsonSchema } from "@/lib/domain";
 import type { Generate } from "@/lib/gemini/provider";
+import { generateSynthetic } from "@/lib/fixtures/generated";
 
 const mock = vi.hoisted(() => ({ generate: vi.fn<Generate>(), lookup: vi.fn(), live: false }));
 vi.mock("server-only", () => ({}));
@@ -119,20 +120,49 @@ describe("consented Node API", () => {
     expect(config?.tools).toBeUndefined();
   });
 
-  it("locates a quoted chat line in the original and discards an unsupported line-specific quotation", async () => {
+  it("locates a unique quoted chat line in the original", async () => {
     const ref = (excerpt: string) => ({ evidenceId: "E4", locator: "text:line 99", excerpt });
     const unknown = { value: null, refs: [], note: "" };
     const quote = "I do not know the caller's identity.";
-    const events = [quote, "Words absent from the original."].map(excerpt => ({
+    const events = [quote].map(excerpt => ({
       description: { value: "The person describes the call.", refs: [ref(excerpt)] }, occurredAt: unknown,
     }));
     mock.generate.mockResolvedValue(reply([{ text: JSON.stringify({ ...empty, events }) }]));
     const form = await fixtureForm();
     const body = await (await analyze(formRequest(form))).json();
     expect(body.extraction.events[0].description.refs).toEqual([{ ...ref(quote), locator: "text:lines 6" }]);
-    expect(body.extraction.events[1].description.refs[0]).toEqual({
-      evidenceId: "E4", locator: "text:lines 1-" + String(form.get("text")).split(/\r\n|\n|\r/).length, excerpt: null,
-    });
+  });
+
+  it("rejects a text citation absent from the original", async () => {
+    const events = [{ description: { value: "A claim.", refs: [{ evidenceId: "E4", locator: "text:line 1", excerpt: "Words absent from the original." }] },
+      occurredAt: { value: null, refs: [], note: "" } }];
+    mock.generate.mockResolvedValue(reply([{ text: JSON.stringify({ ...empty, events }) }]));
+    const form = await fixtureForm();
+    await expectError(await analyze(formRequest(form)), 422, "INVALID_MODEL_OUTPUT", String(form.get("operationId")));
+  });
+
+  it("accepts only exact generated recipe bytes in public mode", async () => {
+    const recipe = { scenario: "loan", payment: "pending", seed: 7301 } as const;
+    const form = await fixtureForm();
+    const text = generateSynthetic(recipe);
+    form.set("text", text);
+    form.set("metadata", JSON.stringify([{ evidenceId: "E4", fileIndex: null, sha256: hash(Buffer.from(text)), recipe }]));
+    expect((await analyze(formRequest(form))).status).toBe(200);
+    const changed = text + " Extra private data.";
+    form.set("text", changed);
+    form.set("metadata", JSON.stringify([{ evidenceId: "E4", fileIndex: null, sha256: hash(Buffer.from(changed)), recipe }]));
+    await expectError(await analyze(formRequest(form)), 400, "INVALID_INPUT");
+    expect(mock.generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not charge invalid attempts to the provider quota", async () => {
+    for (let i = 0; i < 7; i++) {
+      const form = await fixtureForm();
+      form.delete("consent");
+      await expectError(await analyze(formRequest(form)), 422, "CONSENT_REQUIRED");
+    }
+    expect((await analyze(formRequest(await fixtureForm()))).status).toBe(200);
+    expect(mock.generate).toHaveBeenCalledTimes(1);
   });
 
   it.each([["consent", "false"], ["demoAttestation", ""], ["consent", ""]])("requires %s", async (name, value) => {
@@ -247,7 +277,7 @@ describe("consented Node API", () => {
 
   it("shares a quota between extraction and catalog help", async () => {
     for (let i = 0; i < 6; i++) expect((await analyze(formRequest(await fixtureForm()))).status).toBe(200);
-    await expectError(await help(), 429, "RATE_LIMITED", null);
+    await expectError(await help(), 429, "RATE_LIMITED", catalogBody.operationId);
     expect(mock.generate).toHaveBeenCalledTimes(6);
   });
 

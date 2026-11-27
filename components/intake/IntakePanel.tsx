@@ -1,13 +1,14 @@
 /**
- * [INPUT]: Receives the capture list, synthetic sample options and case operations from CaseWorkspace.
+ * [INPUT]: Receives the draft, capture list, synthetic options, generator and case operations from CaseWorkspace.
  * [OUTPUT]: Exports IntakePanel with local evidence controls and the explicit Gemini consent sheet.
- * [POS]: Keeps unsaved text local and opens consent only for a known synthetic selection.
+ * [POS]: Edits the workspace draft and opens consent only for an eligible synthetic selection.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
 
 import { useRef, useState } from "react";
 import type { CaseRecord, Evidence } from "@/lib/domain";
+import type { SyntheticRecipe } from "@/lib/fixtures/generated";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import type { OpenSource } from "@/components/review/SourceViewer";
 
@@ -29,8 +30,11 @@ type Props = {
   open: OpenSource;
   addFiles: (files: File[]) => void;
   addText: (text: string) => Promise<boolean>;
+  pasted: string;
+  setPasted: (text: string) => void;
   remove: (id: string) => void;
   chooseScenario: (id: string) => void;
+  addGenerated: (scenario: SyntheticRecipe["scenario"], payment: SyntheticRecipe["payment"]) => void;
   cancel: () => void;
   manual: () => void;
   replay: () => void;
@@ -39,14 +43,16 @@ type Props = {
 
 export function IntakePanel(p: Props) {
   const picker = useRef<HTMLInputElement>(null);
-  const [pasted, setPasted] = useState("");
+  const { pasted, setPasted } = p;
   const [dragging, setDragging] = useState(false);
   const [sample, setSample] = useState(p.scenario || "NF-01");
   const [consentRevision, setConsentRevision] = useState<number | null>(null);
   const [replace, setReplace] = useState(false);
+  const [generatedScenario, setGeneratedScenario] = useState<SyntheticRecipe["scenario"]>("officer");
+  const [payment, setPayment] = useState<SyntheticRecipe["payment"]>("paid");
   const busy = p.phase !== "idle";
   const hasEvidence = p.record.evidence.length > 0;
-  const load = () => { setPasted(""); setReplace(false); p.chooseScenario(sample); };
+  const load = () => { setReplace(false); p.chooseScenario(sample); };
   return <div className="cw-intake-grid">
     <section className="cw-sheet">
       <h2>Gather your evidence</h2>
@@ -83,6 +89,7 @@ export function IntakePanel(p: Props) {
       </section>}
       <p className="cw-status" role="status">{({ idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" })[p.phase]}</p>
       {p.error && <p className="cw-warning" role="alert">{p.error}</p>}
+      {pasted && <p className="cw-meta">Pasted text is still a draft. Add it to the case, or return to intake later to find it.</p>}
       <div className="cw-row cw-controls">
         <button type="button" className="cw-primary" disabled={busy} onClick={p.manual}>Continue with manual review</button>
         {busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
@@ -98,12 +105,29 @@ export function IntakePanel(p: Props) {
         <button type="button" disabled={busy} onClick={() => hasEvidence || pasted ? setReplace(true) : load()}>Load sample evidence</button>
         {p.scenario && <p className="cw-meta">Loaded sample · {p.scenario}</p>}
       </section>
-      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section><h3>Sample review options</h3>
+      <section><h2>Create synthetic evidence</h2>
+        <p>Generate a fictional text record on this device. No personal details or uploaded files are used. Each record is labelled synthetic.</p>
+        <label className="cw-field">Fictional situation
+          <select value={generatedScenario} disabled={busy} onChange={e => setGeneratedScenario(e.target.value as SyntheticRecipe["scenario"])}>
+            <option value="officer">Officer impersonation</option>
+            <option value="delivery">Delivery payment fraud</option>
+            <option value="loan">Loan payment pressure</option>
+          </select>
+        </label>
+        <label className="cw-field">Payment outcome
+          <select value={payment} disabled={busy} onChange={e => setPayment(e.target.value as SyntheticRecipe["payment"])}>
+            <option value="paid">Paid</option><option value="pending">Pending</option>
+          </select>
+        </label>
+        <button type="button" disabled={busy} onClick={() => p.addGenerated(generatedScenario, payment)}>Generate synthetic text</button>
+        <p>Live analysis requires Gemini consent. Generated records do not have a prepared replay.</p>
+      </section>
+      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section><h3>Synthetic review options</h3>
         {p.scenario && <><button type="button" disabled={!p.replayAllowed || busy} onClick={p.replay}>Use labelled replay</button>
           <p>Replay uses the prepared extraction on this device. It requires the complete, selected sample.</p></>}
         <button type="button" disabled={!p.liveAllowed || busy} onClick={() => setConsentRevision(p.record.revision)}>
           {p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>
-        <p>Live extraction uses the supplied synthetic files you select. Other files stay on this device.</p>
+        <p>Live extraction uses only the selected supplied or generated synthetic files. Other files stay on this device.</p>
       </section>}
       <section><h3>Private to this tab</h3><p>Refresh or quick exit clears this workspace. Keep a copy of your originals somewhere safe.</p></section>
     </aside>
@@ -115,7 +139,7 @@ export function IntakePanel(p: Props) {
         <button type="button" className="cw-primary" onClick={() => { setConsentRevision(null); p.analyze(consentRevision); }}>I consent. Send synthetic evidence</button></div>
     </WorkspaceDialog>}
     {replace && <WorkspaceDialog title="Replace this intake?" onDismiss={() => setReplace(false)}>
-      <p>Loading {sample} clears the current case and any unsaved text in this tab.</p>
+      <p>Loading {sample} replaces the current case. Your unsaved pasted text stays in this tab.</p>
       <div className="cw-row"><button type="button" onClick={() => setReplace(false)}>Keep current case</button>
         <button type="button" onClick={load}>Replace with sample</button></div>
     </WorkspaceDialog>}

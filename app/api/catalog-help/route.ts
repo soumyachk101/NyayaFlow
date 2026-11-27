@@ -8,7 +8,7 @@ import { catalogHelp, catalogSelection } from "@/lib/gemini/catalog";
 import { googleGenerate } from "@/lib/gemini/google";
 import { withProvider } from "@/lib/gemini/provider";
 import { check, exactKeys, failure, json, parseJson, readBody, safeId, utf8 } from "@/lib/security/http";
-import { admit } from "@/lib/security/request";
+import { admit, chargeValidated } from "@/lib/security/request";
 
 export const runtime = "nodejs";
 
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     check("consent" in body && body.consent === true, "CONSENT_REQUIRED");
     check(exactKeys(body, ["operationId", "consent", "query", "asOfDate"]));
     const selection = catalogSelection(body.query, body.asOfDate);
-    check(config.configured, "NOT_CONFIGURED");
+    await chargeValidated(config, request.signal);
     const records = await withProvider(request.signal, 30_000, signal =>
       catalogHelp(googleGenerate(config.key), config.model, selection, signal));
     return json({ operationId, records });

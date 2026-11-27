@@ -1,0 +1,29 @@
+# [INPUT]: uses package-lock.json, .nvmrc, npm scripts and Playwright configuration
+# [OUTPUT]: checks installation, static analysis, tests and production compilation
+# [POS]: runs the offline validation pipeline for pushes and pull requests
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      ANALYSIS_MODE: replay
+      RUN_LIVE_EVAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

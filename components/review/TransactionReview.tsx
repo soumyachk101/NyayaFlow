@@ -1,12 +1,12 @@
 /**
  * [INPUT]: Reads case transactions and uses the domain to edit facts, select payment alternatives and calculate confirmed loss.
  * [OUTPUT]: Exports TransactionReview and PaymentTotals for factual review and the action board.
- * [POS]: Keeps pending and conflicting transfers visible. Each payment identifies the bank shown on its evidence.
+ * [POS]: Keeps pending and conflicting transfers visible, retains rejected edits, and focuses added payments.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { confirmedOutgoingPaise, editTransactionFact, resolveTransactionConflict, type CaseRecord, type TransactionField } from "@/lib/domain";
 import { FactField } from "./FactField";
 import { money, newTransfer, unknown, type Transfer } from "./fields";
@@ -26,18 +26,26 @@ export function PaymentTotals({ record }: { record: CaseRecord }) {
 export function TransactionReview({ record, revise, open }: { record: CaseRecord; revise: Revise; open: OpenSource }) {
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState("");
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const focusAdded = useRef<string | null>(null);
   function edit<K extends TransactionField>(tx: Transfer, key: K, next: NonNullable<Transfer[K]>) {
     try {
       const updated = editTransactionFact(record, tx.id, key, next.value, next.refs);
       revise(updated, `Payment ${record.transactions.indexOf(tx) + 1} · ${key}`);
       setError("");
+      return true;
     } catch {
-      setError("This change could not be saved. Check the field value and its source.");
+      return false;
     }
   }
   return <section className="cw-sheet">
     <div className="cw-section-head"><h2>Payments</h2><button type="button" disabled={record.transactions.length >= 30}
-      onClick={() => revise({ ...record, revision: record.revision + 1, reviewComplete: false, transactions: [...record.transactions, newTransfer()] }, "Added a reported payment")}>Add payment</button></div>
+      onClick={() => {
+        const transfer = newTransfer();
+        focusAdded.current = transfer.id;
+        setAddedId(transfer.id);
+        revise({ ...record, revision: record.revision + 1, reviewComplete: false, transactions: [...record.transactions, transfer] }, "Added a reported payment");
+      }}>Add payment</button></div>
     <PaymentTotals record={record} />
     <p>Only reviewed, successful outgoing payments count toward the confirmed total.</p>
     {error && <p role="alert">{error}</p>}
@@ -46,8 +54,8 @@ export function TransactionReview({ record, revise, open }: { record: CaseRecord
     {record.transactions.map((tx, index) => {
       const reference = tx.reference.value;
       const disputed = reference !== null && record.transactions.some(other => other.id !== tx.id && other.reference.value === reference);
-      return <details className="cw-transfer" key={tx.id} open={disputed || record.transactions.length === 1 || undefined}>
-      <summary><span>Payment {index + 1}<strong>{tx.amountPaise.value !== null ? money(tx.amountPaise.value) : "Amount unknown"}</strong></span>
+      return <details className="cw-transfer" key={tx.id} open={disputed || record.transactions.length === 1 || tx.id === addedId || undefined}>
+      <summary ref={node => { if (node && focusAdded.current === tx.id) { focusAdded.current = null; node.focus(); } }}><span>Payment {index + 1}<strong>{tx.amountPaise.value !== null ? money(tx.amountPaise.value) : "Amount unknown"}</strong></span>
         <span className={`cw-tag ${tx.status.value === "pending" ? "cw-amber" : ""}`}>{tx.status.value ?? "Status unknown"}</span></summary>
       <div className="cw-facts">
         <FactField label="Amount" fact={tx.amountPaise} amount open={open} save={f => edit(tx, "amountPaise", f)} />

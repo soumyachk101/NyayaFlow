@@ -132,6 +132,14 @@ describe("independent file verification", () => {
     const result = await verifyFiles(both, [chat("abc", "E4.txt"), chat("other", "E5.txt")]);
     expect(result.items.map(item => item.status)).toEqual(["match", "match"]);
   });
+
+  it("matches literal percent and colon filenames without interpreting them as paths", async () => {
+    const file = chat("abc", "report%2F:demo.txt");
+    const item = await captureEvidence("E4", file);
+    const manifest = buildManifest({ caseId: "NF-01", revision: 1, evidence: [item] }, ["E4"], []);
+    expect((await verifyFiles(manifest, [file])).items[0].status).toBe("match");
+    await expect(verifyFiles(manifest, [chat("abc", "../report.txt")])).rejects.toThrow("Unsafe file path");
+  });
 });
 
 describe("bounded ZIP verification", () => {
