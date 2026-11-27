@@ -1,11 +1,12 @@
 /**
- * [INPUT]: Uses Next.js links to case entry, privacy, verification, urgent help and project feedback.
+ * [INPUT]: Uses UrgentHelpLink and Next.js links to case entry, privacy, verification and project feedback.
  * [OUTPUT]: Exports FAQ metadata and an article with native disclosures at /faq.
  * [POS]: Explains the case workflow and its limits independently of the workspace.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { UrgentHelpLink } from "@/components/safety/UrgentHelpLink";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions · NyayaFlow",
@@ -16,7 +17,7 @@ export default function FaqPage() {
   return (
     <article>
       <h1 id="faq-title">Frequently asked questions</h1>
-      <p>If you need help now, see <Link href="/#urgent-help" prefetch={false}>Urgent help in India</Link>.</p>
+      <p>If you need help now, see <UrgentHelpLink>Urgent help in India</UrgentHelpLink>.</p>
 
       <section aria-labelledby="faq-title">
         <details>
@@ -43,7 +44,7 @@ export default function FaqPage() {
             Check the case details and choose <strong>Complete review</strong>, then
             {" "}<strong>Preview drafts and package</strong>. You choose what to save and share.
             {" "}<strong>Simulate handoff locally</strong> creates a sample receipt on this device.
-            For a real incident, use <Link href="/#urgent-help" prefetch={false}>Urgent help in India</Link> for official channels.
+            For a real incident, use <UrgentHelpLink>Urgent help in India</UrgentHelpLink> for official channels.
           </p>
         </details>
 

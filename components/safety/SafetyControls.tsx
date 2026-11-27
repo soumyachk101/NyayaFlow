@@ -1,13 +1,14 @@
 /**
- * [INPUT]: Uses native telephone links, the shared help dialog and exitToCover.
- * [OUTPUT]: Exports emergency contacts, help openers and the quick exit link.
- * [POS]: The entry and shell share controls independent of case or analysis state.
+ * [INPUT]: Uses React IDs, native telephone links, the shared help dialog and exitToCover.
+ * [OUTPUT]: Exports emergency contacts with call cautions, the urgent dialog opener and the quick exit link.
+ * [POS]: The landing panel and shared dialog render independent instances of the emergency contacts.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
 
 import { Icon } from "../ui/Icon";
 import Link from "next/link";
+import { useId } from "react";
 import { exitToCover } from "./exit";
 import styles from "./safety.module.css";
 
@@ -22,10 +23,10 @@ export function QuickExitButton() {
   );
 }
 
-export function UrgentHelpButton({ languages = false }: { languages?: boolean }) {
+export function UrgentHelpButton() {
   return (
     <Link href="/#urgent-help" prefetch={false} aria-haspopup="dialog" aria-controls="safety-guidance"
-      className={languages ? styles.languageLink : styles.urgent}
+      className={styles.urgent}
       onClick={(event) => {
         const dialog = document.getElementById("safety-guidance");
         if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === "function") {
@@ -33,25 +34,27 @@ export function UrgentHelpButton({ languages = false }: { languages?: boolean })
           if (!dialog.open) dialog.showModal();
         }
       }}>
-      <Icon name={languages ? "language" : "phone"} size={18} />
-      {languages ? <>Safety guidance <span lang="hi">हिन्दी</span> · <span lang="bn">বাংলা</span></> : "Get urgent help"}
+      <Icon name="phone" size={18} /> Get urgent help
     </Link>
   );
 }
 
 export function EmergencyContacts() {
+  const dangerCautionId = useId();
+  const fraudCautionId = useId();
+
   return (
     <div className={styles.contacts}>
-      <a className={styles.contact} href="tel:112">
+      <a className={styles.contact} href="tel:112" aria-describedby={dangerCautionId}>
         <span><span className={styles.contactLabel}>Immediate danger</span><strong className={styles.emergencyNumber}>112</strong></span>
         <span className={styles.callIcon}><Icon name="phone" size={20} /></span>
       </a>
-      <p>If you are in physical danger, call if it is safe to speak.</p>
-      <a className={styles.contact} href="tel:1930">
+      <p id={dangerCautionId}>If you are in physical danger, call if it is safe to speak.</p>
+      <a className={styles.contact} href="tel:1930" aria-describedby={fraudCautionId}>
         <span><span className={styles.contactLabel}>Financial cyber fraud</span><strong>1930</strong></span>
         <span className={styles.callIcon}><Icon name="phone" size={20} /></span>
       </a>
-      <p>If you sent money, call now and contact your bank using its official number.</p>
+      <p id={fraudCautionId}>If you sent money, call now and contact your bank using its official number.</p>
     </div>
   );
 }

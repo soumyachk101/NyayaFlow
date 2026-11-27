@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Drives /verify with Playwright, the public E4 sample and in-memory files hashed with Node crypto.
- * [OUTPUT]: Checks local file and ZIP comparisons, the byte-change demo, keyboard use and narrow-screen results.
+ * [OUTPUT]: Checks local file and ZIP comparisons, the byte-change demo, keyboard retry and narrow-screen results.
  * [POS]: Tests the verifier through its public controls and observes browser requests during each comparison.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -125,13 +125,23 @@ test("an unlisted filename reports both missing and extra even when its bytes ma
   await expectComparison(resultFor(verifier, extra), "Extra file", null, original);
 });
 
-test("an invalid manifest reports an error in place of comparison results", async ({ verifier }) => {
+test("manifest-only checks announce errors and keep keyboard focus for retry", async ({ verifier }) => {
+  const panel = verifier.getByRole("region", { name: "Verify your files" });
+  const check = panel.getByRole("button", { name: "Check manifest only", exact: true });
   await pickFile(verifier, "Evidence manifest (JSON)", {
     ...manifestFile, buffer: Buffer.from(JSON.stringify({ ...manifest, hashAlgorithm: "SHA-1" })),
   });
-  await verifier.getByRole("button", { name: "Verify files" }).click();
-  await expect(verifier.getByRole("region", { name: "Verify your files" }).getByRole("alert")).toContainText("Unable to verify. Invalid manifest.");
+  await expect(check).toHaveAccessibleDescription(/No file bytes will be compared/);
+  await check.press("Enter");
+  await expect(panel.getByRole("alert")).toContainText("Unable to verify. Invalid manifest.");
+  await expect(check).toBeFocused();
   await expect(verifier.getByRole("region", { name: "Comparison results" })).toHaveCount(0);
+
+  await pickFile(verifier, "Evidence manifest (JSON)", manifestFile);
+  await check.press("Enter");
+  await expectComparison(resultFor(verifier, path), "Missing", original, null);
+  await expect(check).toBeFocused();
+  await expect(panel.getByRole("alert")).toBeEmpty();
 });
 
 test("a ZIP compares evidence against its embedded manifest and lists its package document", async ({ verifier }) => {

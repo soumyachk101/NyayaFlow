@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Receives route choices, synthetic generators, local fixtures, intake operations and review revisions.
  * [OUTPUT]: Exports CaseWorkspace, the browser owner of the pasted draft, originals, custody and case stages.
- * [POS]: Binds explicit consent to one operation. Only a confirmed current revision reaches ActionBoard.
+ * [POS]: Routes operation feedback to intake or the generator and binds consent to one revision. Only a confirmed current revision reaches ActionBoard.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -36,6 +36,7 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
   const work = useRef<AbortController | null>(null);
   const [stage, setStage] = useState<Stage>("intake");
   const [phase, setPhase] = useState<IntakePhase>("idle");
+  const [generatorFeedback, setGeneratorFeedback] = useState(false);
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(false);
@@ -54,11 +55,12 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
     work.current?.abort();
     work.current = null;
   }, []);
-  const begin = useCallback((next: IntakePhase) => {
+  const begin = useCallback((next: IntakePhase, fromGenerator = false) => {
     stop();
     const op = new AbortController();
     work.current = op;
     setError(""); setSource(null); setPending([]); setRetry(false); setPhase(next);
+    setGeneratorFeedback(fromGenerator);
     return op;
   }, [stop]);
   const finish = useCallback((op: AbortController) => {
@@ -117,6 +119,7 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
   const eligible = (item: CaseRecord["evidence"][number]) => isEligible(intake, item);
   const liveAllowed = selected.length > 0 && selected.every(eligible);
   const replayAllowed = intactSample(intake);
+  const consentByGenerator = generatorFeedback || intake.generated.size > 0;
   const sameIntake = () => current.current === intake && !work.current;
   const open: OpenSource = (id, ref) => {
     if (current.current === intake && originals.has(id)) setSource({ id, ref });
@@ -141,12 +144,12 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
 
   async function addGenerated(scenario: SyntheticRecipe["scenario"], payment: SyntheticRecipe["payment"]) {
     if (!intake || !sameIntake()) return;
-    const recipe: SyntheticRecipe = { scenario, payment, seed: crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000 };
-    const file = new File([generateSynthetic(recipe)], "synthetic-generated.txt", { type: "text/plain" });
-    const id = `E-${crypto.randomUUID()}`;
-    const op = begin("hashing");
-    setPending([file.name]);
+    const op = begin("hashing", true);
     try {
+      const recipe: SyntheticRecipe = { scenario, payment, seed: crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000 };
+      const file = new File([generateSynthetic(recipe)], "synthetic-generated.txt", { type: "text/plain" });
+      const id = `E-${crypto.randomUUID()}`;
+      setPending([file.name]);
       const next = await capture(intake, [{ id, file }], op.signal);
       if (op.signal.aborted) return;
       const item = next.record.evidence.find(entry => entry.id === id)!;
@@ -170,25 +173,25 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
     const generated = new Map(intake.generated);
     generated.delete(id);
     publish({ ...intake, generated, originals: files, selected: intake.selected.filter(value => value !== id), record: clearResults(record, record.evidence.filter(item => item.id !== id)) });
-    setSource(null); setError(""); setRetry(false);
+    setSource(null); setError(""); setRetry(false); setGeneratorFeedback(false);
   }
   function select(id: string) {
     if (!intake || !sameIntake() || !record.evidence.some(item => item.id === id && eligible(item))) return;
     const ids = intake.selected.includes(id) ? intake.selected.filter(value => value !== id) : [...intake.selected, id];
     publish({ ...intake, selected: ids, record: clearResults(record) });
-    setError(""); setRetry(false);
+    setError(""); setRetry(false); setGeneratorFeedback(false);
   }
   function enterReview(next: CaseRecord) {
     if (!intake) return;
     publish({ ...intake, record: next });
-    setSource(null); setError(""); setRetry(false); setStage("review");
+    setSource(null); setError(""); setRetry(false); setGeneratorFeedback(false); setStage("review");
   }
   function replay() {
     if (sample && replayAllowed && sameIntake()) enterReview(applyExtraction(record, sample.extraction, "replay"));
   }
   async function analyze(consentedRevision: number) {
     if (!intake || !sameIntake() || !liveAllowed || consentedRevision !== record.revision) return;
-    const op = begin("analyzing");
+    const op = begin("analyzing", consentByGenerator);
     const timeout = window.setTimeout(() => {
       if (work.current !== op) return;
       stop(); setPhase("idle"); setRetry(true); setError("Live analysis timed out. Your originals are available for another attempt or manual review.");
@@ -225,6 +228,7 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
       <p>{kindLabels[record.kind]}{stage !== "intake" && <> · {modeLabels[record.extractionMode]} · Revision {record.revision}</>}</p>
     </div>{stage === "review" && <button type="button" onClick={() => setChangingEvidence(true)}>Change evidence</button>}</header>
     {stage === "intake" && <IntakePanel key={record.caseId} record={record} phase={phase} error={error} retry={retry} pendingFiles={pending}
+      generatorFeedback={generatorFeedback} consentByGenerator={consentByGenerator}
       scenario={sample?.id ?? null} choices={choices} selected={selected} select={select} isSupplied={eligible} liveAllowed={liveAllowed} replayAllowed={replayAllowed}
       open={open} addFiles={addFiles} pasted={pasted} setPasted={setPasted} addText={value => addFiles([new File([value], "pasted-text.txt", { type: "text/plain" })])}
       chooseScenario={chooseScenario} addGenerated={addGenerated} remove={remove} cancel={cancel} manual={() => { if (sameIntake()) enterReview(record); }} replay={replay} analyze={analyze} />}

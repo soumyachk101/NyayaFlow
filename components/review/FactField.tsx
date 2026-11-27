@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Receives a domain fact, the domain date validator, allowed inputs and a save callback that can report failure.
  * [OUTPUT]: Exports FactField for confirming, correcting or clearing sourced and reported facts.
- * [POS]: Separates evidence from corrections and retains failed drafts in transaction and timeline review.
+ * [POS]: Retains failed drafts and marks changed editors so CaseReview can direct users back to unsaved facts.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -35,8 +35,9 @@ export function FactField<T extends string | number>({ label, fact, open, save, 
   const editor = useRef<HTMLInputElement | HTMLSelectElement>(null);
   const returnFocus = useRef(false);
   const show = fact.value === null ? "Unknown" : amount ? money(Number(fact.value)) : conceal ? masked(String(fact.value)) : String(fact.value);
+  const savedDraft = fact.value === null ? "" : amount ? (Number(fact.value) / 100).toFixed(2) : String(fact.value);
   const begin = () => {
-    setDraft(fact.value === null ? "" : amount ? (Number(fact.value) / 100).toFixed(2) : String(fact.value));
+    setDraft(savedDraft);
     setError(""); setEditing(true);
   };
   function finish(value: T | null) {
@@ -70,7 +71,8 @@ export function FactField<T extends string | number>({ label, fact, open, save, 
     <div className="cw-fact-top"><span className="cw-label">{label}</span>
       {!editing && <button type="button" className="cw-link" onClick={begin} aria-label={`Edit ${label}`}
         ref={node => { if (node && returnFocus.current) { returnFocus.current = false; node.focus(); } }}>Edit</button>}</div>
-    {editing ? <form className="cw-edit" onSubmit={event => { event.preventDefault(); submit(); }}>
+    {editing ? <form className="cw-edit" data-review-unsaved={draft !== savedDraft ? "" : undefined}
+      onSubmit={event => { event.preventDefault(); submit(); }}>
       <label className="cw-field">{amount ? "Amount in rupees" : label}
         {choices ? <select autoFocus ref={node => { editor.current = node; }} value={draft} aria-invalid={!!error} aria-describedby={error ? errorId : undefined}
           onChange={e => { setDraft(e.target.value); setError(""); }}><option value="">Choose a value</option>

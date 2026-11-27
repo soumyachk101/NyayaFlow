@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Reads incident descriptions, dates, sources and LEGAL_REVIEW_QUESTIONS from the reviewed case and catalog.
  * [OUTPUT]: Exports LegalQuestions to record or withdraw explicit answers through setLegalFacts.
- * [POS]: Binds each answer to one incident and either a specific source or the person's own account.
+ * [POS]: Binds each answer to one incident. New answers require a current source or the person's own account.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -16,6 +16,7 @@ import { SourceLinks, type OpenSource } from "./SourceViewer";
 type Topic = LegalReviewQuestion["topic"];
 type Props = { record: CaseRecord; onChange: (next: CaseRecord) => void; open: OpenSource };
 const topics = [...new Set(LEGAL_REVIEW_QUESTIONS.map(question => question.topic))];
+const ownAccount = "own-account";
 const initialTopic: Record<CaseRecord["kind"], Topic> = {
   digital_arrest: "personation", cyber_extortion: "extortion", domestic_crisis: "domestic violence",
   financial_fraud: "cheating", mixed: "intimidation", unknown: "personation",
@@ -23,11 +24,13 @@ const initialTopic: Record<CaseRecord["kind"], Topic> = {
 
 function IncidentQuestions({ record, incident, onChange, open }: Props & { incident: Event }) {
   const [topic, setTopic] = useState<Topic>(initialTopic[record.kind]);
-  const [basis, setBasis] = useState("");
+  const [basis, setBasis] = useState(ownAccount);
   const [error, setError] = useState("");
   const date = indianDate(incident.occurredAt.value);
   const refs = uniqueRefs([...incident.description.refs, ...incident.occurredAt.refs]);
   const selectedRef = refs.find(ref => JSON.stringify(ref) === basis);
+  const activeBasis = basis === ownAccount || selectedRef ? basis : "";
+  const canConfirm = date !== null && Boolean(incident.description.value) && activeBasis !== "";
   const facts = record.legalFacts ?? [];
   const questions = LEGAL_REVIEW_QUESTIONS.filter(item => item.topic === topic &&
     (item.elementId !== "outside_former_jk" || (date && date < "2019-10-31")));
@@ -35,7 +38,7 @@ function IncidentQuestions({ record, incident, onChange, open }: Props & { incid
   function select(elementId: string, confirmed: boolean) {
     const next = facts.filter(fact => fact.conductId !== incident.id || fact.elementId !== elementId);
     if (confirmed) {
-      if (!date || !incident.description.value || (basis && !selectedRef)) return;
+      if (!canConfirm) return;
       next.push({ conductId: incident.id, elementId, date, refs: selectedRef ? [selectedRef] : [], confirmed: true });
     }
     try {
@@ -55,8 +58,9 @@ function IncidentQuestions({ record, incident, onChange, open }: Props & { incid
       </select>
     </label>
     <label className="cw-field">Basis for the next answer
-      <select value={basis} onChange={e => setBasis(e.target.value)}>
-        <option value="">My own account of this incident</option>
+      <select value={activeBasis} onChange={e => setBasis(e.target.value)}>
+        {!activeBasis && <option value="" disabled>Choose a basis</option>}
+        <option value={ownAccount}>My own account of this incident</option>
         {refs.map(ref => <option key={JSON.stringify(ref)} value={JSON.stringify(ref)}>
           {ref.evidenceId} · {ref.locator}{ref.excerpt ? ` · ${ref.excerpt}` : ""}
         </option>)}
@@ -67,7 +71,7 @@ function IncidentQuestions({ record, incident, onChange, open }: Props & { incid
     {questions.map(question => {
       const answer = facts.find(fact => fact.conductId === incident.id && fact.elementId === question.elementId && fact.confirmed);
       return <div className="cw-fact" key={question.elementId}>
-        <label><input type="checkbox" checked={!!answer} disabled={!answer && (!date || !incident.description.value)}
+        <label><input type="checkbox" checked={!!answer} disabled={!answer && !canConfirm}
           onChange={e => select(question.elementId, e.target.checked)} /> {question.question}</label>
         {answer && <div className="cw-meta">Confirmed · {answer.date} · {answer.refs.length ? "Incident evidence" : "My own account"}
           <SourceLinks refs={answer.refs} open={open} /></div>}

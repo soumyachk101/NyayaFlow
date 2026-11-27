@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Uses the shared palette, control sizes and gutter from app/globals.css.
- * [OUTPUT]: Styles the safety masthead, telephone actions and native help dialog.
+ * [OUTPUT]: Styles the safety masthead, telephone actions and native help dialog with a wrapping toolbar and scrollable guidance at enlarged text sizes.
  * [POS]: SafetyShell, SafetyControls and SafetyDialog share this module.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -23,7 +23,7 @@
   gap: .5rem;
   padding-top: .65rem;
 }
-.wordmark, .actions, .urgent, .exit, .languageLink, .portal { display: inline-flex; align-items: center; }
+.wordmark, .actions, .urgent, .exit, .portal { display: inline-flex; align-items: center; }
 .wordmark {
   gap: .4rem;
   min-height: 44px;
@@ -84,7 +84,7 @@
   color: var(--teal);
 }
 .contacts p { margin: .4rem 0 1rem; color: var(--muted); }
-.languageLink, .portal {
+.portal {
   min-height: 44px;
   flex-wrap: wrap;
   gap: .35rem;
@@ -93,11 +93,13 @@
   text-decoration: underline;
   text-underline-offset: .18em;
 }
-.languageLink { font-size: .9375rem; }
 .dialog {
+  --dialog-gutter: min(1.25rem, 5vw);
   position: fixed;
   inset: 0;
   width: min(calc(100% - 1.5rem), 36rem);
+  max-inline-size: 100%;
+  max-height: calc(100vh - 1.5rem);
   max-height: calc(100dvh - 1.5rem);
   overflow: auto;
   margin: auto;
@@ -107,25 +109,44 @@
   background: var(--surface);
   color: var(--ink);
 }
+.dialog[open] { display: flex; flex-direction: column; }
 .dialog:modal, .dialog::backdrop { overscroll-behavior: contain; }
 .dialog::backdrop { overflow: hidden; background: rgb(20 35 52 / 48%); }
 .dialogBar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  flex: none;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .7rem 1.25rem;
+  padding: min(.7rem, 3vw) var(--dialog-gutter);
   border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  overflow-wrap: anywhere;
 }
-.dialogBody { padding: 1.25rem; }
-.dialogBody h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.04em; }
+.dialogBar > *, .dialogBar button { max-inline-size: 100%; }
+.dialogBar :is(button, .exit) { padding: .4em .6em; line-height: 1.25; }
+.dialogBar svg { flex: none; }
+.dialogBody {
+  min-block-size: 6rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scroll-padding-block: .5rem;
+  padding: var(--dialog-gutter);
+}
+.dialogBody:focus-visible { outline-offset: -4px; }
+.dialogBody h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.04em; line-height: 1.2; }
 .dialogBody h3 { margin-top: 1rem; font-weight: 700; }
-.dialogBody .callIcon { background: var(--tint); }
+.dialogBody .contact { gap: min(1rem, 4vw); }
+.dialogBody .callIcon {
+  flex: none;
+  inline-size: min(2.6rem, 14vw);
+  block-size: min(2.6rem, 14vw);
+  background: var(--tint);
+}
 .guidance { margin-block: 1rem; border-block: 1px solid var(--line); padding-block: 1rem; }
 .guidance label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.guidance select { max-inline-size: 100%; }
 .guidance p { margin-block: .55rem .85rem; }
 .guidance .voiceStatus:empty { margin: 0; }
 .trace { margin-top: .65rem; }

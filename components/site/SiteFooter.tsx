@@ -1,10 +1,11 @@
 /**
- * [INPUT]: Uses Next.js links, the shared papers icon and the footer style module.
- * [OUTPUT]: Renders the NyayaFlow wordmark and grouped public links with route prefetch disabled.
+ * [INPUT]: Uses Next.js links, UrgentHelpLink, the shared papers icon and the footer style module.
+ * [OUTPUT]: Renders the NyayaFlow wordmark and grouped public links with native urgent-help navigation.
  * [POS]: The home route and information layout mount this footer after their main landmark.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import Link from "next/link";
+import { UrgentHelpLink } from "../safety/UrgentHelpLink";
 import { Icon } from "../ui/Icon";
 import styles from "./SiteFooter.module.css";
 
@@ -29,7 +30,7 @@ export function SiteFooter() {
           <div>
             <h2>Help</h2>
             <ul>
-              <li><Link href="/#urgent-help" prefetch={false}>Urgent help</Link></li>
+              <li><UrgentHelpLink>Urgent help</UrgentHelpLink></li>
               <li><Link href="/faq" prefetch={false}>FAQ</Link></li>
               <li><Link href="/contact" prefetch={false}>Contact</Link></li>
             </ul>

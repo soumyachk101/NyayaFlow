@@ -1,7 +1,7 @@
 /**
- * [INPUT]: Receives the independent verifier's per-file comparison report.
- * [OUTPUT]: Displays each result with both digest and size readings when available.
- * [POS]: Shares accessible result presentation between selected local files and the E4 demo.
+ * [INPUT]: Receives case metadata, file outcomes and package document paths from the verifier.
+ * [OUTPUT]: Exports VerificationResults with a package document disclosure and FileComparison with text outcomes, digests and byte lengths.
+ * [POS]: Shares file comparisons between the local verifier and the E4 demo. The report layout wraps long identifiers.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { VerificationItem, VerificationReport } from "@/lib/evidence";

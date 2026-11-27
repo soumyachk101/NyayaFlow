@@ -1,11 +1,12 @@
 /**
- * [INPUT]: Uses shared emergency destinations and the demo review, handoff and verification flows.
+ * [INPUT]: Uses UrgentHelpLink, officialChannels and Next.js links to verification, privacy and contact.
  * [OUTPUT]: Exports terms metadata and the demonstration terms of use.
  * [POS]: The information layout wraps this article with the main landmark and footer.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { UrgentHelpLink } from "@/components/safety/UrgentHelpLink";
 import { officialChannels } from "@/lib/actions";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function TermsPage() {
           <a href={officialChannels.financial}>call 1930 for financial cyber fraud</a>.
         </p>
         <p>
-          <Link href="/#urgent-help" prefetch={false}>NyayaFlow safety guidance</Link> ·{" "}
+          <UrgentHelpLink>NyayaFlow safety guidance</UrgentHelpLink> ·{" "}
           <a href={officialChannels.cyberPortal}>National Cyber Crime Reporting Portal</a>
         </p>
       </section>

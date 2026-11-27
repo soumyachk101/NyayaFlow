@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Loads Tailwind and the palette and sizing rules from docs/10-UX-DESIGN.md.
- * [OUTPUT]: Defines the shared palette, controls, focus styles and neutral cover layout.
+ * [INPUT]: Loads Tailwind, follows docs/10-UX-DESIGN.md and uses the masthead height measured by SafetyShell.
+ * [OUTPUT]: Defines the shared palette, controls, focus styles, scroll padding, exit mask and neutral cover layout.
  * [POS]: The root layout loads these rules before route-level styles.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -19,7 +19,10 @@
   --gutter: clamp(1rem, 4vw, 3rem);
 }
 
-html { background: var(--paper); scroll-padding-top: 8rem; }
+html {
+  background: var(--paper);
+  scroll-padding-top: calc(var(--masthead-height, 8rem) + .5rem);
+}
 body {
   margin: 0;
   background: var(--paper);

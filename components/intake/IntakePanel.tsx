@@ -1,7 +1,7 @@
 /**
- * [INPUT]: Receives the draft, capture list, synthetic options, generator and case operations from CaseWorkspace.
- * [OUTPUT]: Exports IntakePanel with sample review, local evidence controls and the explicit Gemini consent sheet.
- * [POS]: Edits the workspace draft and opens consent only for an eligible synthetic selection.
+ * [INPUT]: Receives the draft, capture list, synthetic options, operation feedback and consent placement from CaseWorkspace.
+ * [OUTPUT]: Exports IntakePanel with local evidence controls, sample replay and one Gemini consent dialog bound to the current revision.
+ * [POS]: Places progress and cancellation by the operation's entry point. Native dismissal returns focus to the consent entry.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -20,6 +20,8 @@ type Props = {
   error: string;
   retry: boolean;
   pendingFiles: string[];
+  generatorFeedback: boolean;
+  consentByGenerator: boolean;
   scenario: string | null;
   choices: { id: string; label: string }[];
   selected: Evidence[];
@@ -53,22 +55,35 @@ export function IntakePanel(p: Props) {
   const busy = p.phase !== "idle";
   const hasEvidence = p.record.evidence.length > 0;
   const load = () => { setReplace(false); p.chooseScenario(sample); };
+  const phaseMessage = { idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" }[p.phase];
+  const pendingEntries = p.pendingFiles.map((name, i) => <li key={i}>{name}<span>Preserving bytes…</span></li>);
+  const consentButton = <button type="button" disabled={!p.liveAllowed || busy} onClick={event => {
+    event.currentTarget.focus();
+    setConsentRevision(p.record.revision);
+  }}>{p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>;
+  const consentNote = <p className="cw-meta">Only selected synthetic files can be sent for live extraction. Other files stay on this device.</p>;
+
+  function operationFeedback(show: boolean) {
+    return <>
+      <p className="cw-status" role="status">{show ? phaseMessage : ""}</p>
+      {show && p.error && <p className="cw-warning" role="alert">{p.error}</p>}
+      {show && busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
+    </>;
+  }
+
   return <div className="cw-intake-grid">
     <section className="cw-sheet">
       <h2>Gather your evidence</h2>
       <p>Choose the files you want to keep together. You can also write your account without adding evidence.</p>
-      <p className="cw-status" role="status">{({ idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" })[p.phase]}</p>
-      {p.error && <p className="cw-warning" role="alert">{p.error}</p>}
-      {busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
-      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section className="cw-synthetic-review">
+      {operationFeedback(!p.generatorFeedback)}
+      {(p.scenario || (!p.consentByGenerator && p.record.evidence.some(p.isSupplied))) && <section className="cw-synthetic-review">
         <h3>{p.scenario ? `Synthetic sample · ${p.scenario}` : "Synthetic review options"}</h3>
         {p.scenario && <p>Replay uses prepared results on this device. Keep the full sample selected.</p>}
         <div className="cw-row">
           {p.scenario && <button type="button" className="cw-primary" disabled={!p.replayAllowed || busy} onClick={p.replay}>Use labelled replay</button>}
-          <button type="button" disabled={!p.liveAllowed || busy} onClick={() => setConsentRevision(p.record.revision)}>
-            {p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>
+          {!p.consentByGenerator && consentButton}
         </div>
-        <p className="cw-meta">Only selected synthetic files can be sent for live extraction. Other files stay on this device.</p>
+        {!p.consentByGenerator && consentNote}
       </section>}
       <div className={`cw-drop ${dragging ? "cw-dragging" : ""}`}
         onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }}
@@ -89,7 +104,7 @@ export function IntakePanel(p: Props) {
         </label>
         <button type="button" disabled={!pasted.length || busy} onClick={async () => { if (await p.addText(pasted)) setPasted(""); }}>Add text to case</button>
       </details>
-      {(hasEvidence || p.pendingFiles.length > 0) && <section className="cw-inventory"><h3>Evidence inventory</h3>
+      {(hasEvidence || (!p.generatorFeedback && pendingEntries.length > 0)) && <section className="cw-inventory"><h3>Evidence inventory</h3>
         <ul>{p.record.evidence.map(entry => <li key={entry.id}>
           <div><strong>{entry.filename}</strong><span className="cw-meta">{entry.id} · {(entry.size / 1024).toFixed(1)} KiB · SHA-256 recorded</span>
             {p.isSupplied(entry) ? <label className="cw-check"><input type="checkbox" disabled={busy}
@@ -98,7 +113,7 @@ export function IntakePanel(p: Props) {
           </div>
           <div className="cw-row"><button type="button" className="cw-link" onClick={() => p.open(entry.id)}>Preview</button>
             <button type="button" className="cw-link" disabled={busy} aria-label={`Remove ${entry.filename}`} onClick={() => p.remove(entry.id)}>Remove</button></div>
-        </li>)}{p.pendingFiles.map((name, i) => <li key={i}>{name}<span>Preserving bytes…</span></li>)}</ul>
+        </li>)}{!p.generatorFeedback && pendingEntries}</ul>
       </section>}
       {pasted && <p className="cw-meta">Pasted text is still a draft. Add it to the case, or return to intake later to find it.</p>}
       <div className="cw-row cw-controls">
@@ -130,7 +145,10 @@ export function IntakePanel(p: Props) {
           </select>
         </label>
         <button type="button" disabled={busy} onClick={() => p.addGenerated(generatedScenario, payment)}>Generate synthetic text</button>
+        {operationFeedback(p.generatorFeedback)}
+        {p.generatorFeedback && pendingEntries.length > 0 && <div className="cw-inventory"><ul>{pendingEntries}</ul></div>}
         <p>Live analysis requires Gemini consent. Generated records do not have a prepared replay.</p>
+        {p.consentByGenerator && <><div className="cw-row">{consentButton}</div>{consentNote}</>}
       </section>
       <section><h3>Private to this tab</h3><p>Refresh or quick exit clears this workspace. Keep a copy of your originals somewhere safe.</p></section>
     </aside>
@@ -138,8 +156,8 @@ export function IntakePanel(p: Props) {
       <p>NyayaFlow will send the complete contents of these synthetic files through its analysis server to Google Gemini to extract a timeline and payment details.</p>
       <ul>{p.selected.map(item => <li key={item.id}>{item.id} · {item.filename} · {(item.size / 1024).toFixed(1)} KiB</li>)}</ul>
       <p>Google may process or retain the request. Closing the tab cannot recall bytes already sent.</p>
-      <div className="cw-row"><button type="button" onClick={() => setConsentRevision(null)}>Keep local</button>
-        <button type="button" className="cw-primary" onClick={() => { setConsentRevision(null); p.analyze(consentRevision); }}>I consent. Send synthetic evidence</button></div>
+      <form method="dialog" className="cw-row"><button type="submit">Keep local</button>
+        <button type="button" className="cw-primary" onClick={() => { setConsentRevision(null); p.analyze(consentRevision); }}>I consent. Send synthetic evidence</button></form>
     </WorkspaceDialog>}
     {replace && <WorkspaceDialog title="Replace this intake?" onDismiss={() => setReplace(false)}>
       <p>Loading {sample} replaces the current case. Your unsaved pasted text stays in this tab.</p>

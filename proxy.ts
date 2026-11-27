@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Reads the request origin for development HMR and generates a random nonce.
- * [OUTPUT]: Forwards the CSP to the renderer and sets CSP and no-store on the response.
+ * [OUTPUT]: Forwards the CSP and nonce to the renderer and sets CSP and no-store on the response.
  * [POS]: Protects pages and APIs. Next.js retains cache control over its static assets.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -29,6 +29,7 @@ export function proxy(request: NextRequest) {
   // Next.js reads the request CSP to stamp its bootstrap and streamed scripts.
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
+  headers.set("x-nonce", nonce);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");

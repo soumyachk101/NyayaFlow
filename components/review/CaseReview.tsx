@@ -1,12 +1,12 @@
 /**
- * [INPUT]: Reads the in-memory case, domain revision operations and the workspace source and completion callbacks.
+ * [INPUT]: Reads the in-memory case, unsaved review form markers, domain revision operations and workspace callbacks.
  * [OUTPUT]: Exports CaseReview for reviewing incidents, payments, local reporting details, uncertainties and legal answers.
- * [POS]: Sends one revision per edit. The controller owns final confirmation and workspace navigation.
+ * [POS]: Sends one revision per edit and directs completion attempts to unsaved forms. The workspace owns final confirmation and navigation.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { hasDomesticSupport, hasFinancialHelp } from "@/lib/actions";
 import {
   CaseRecordSchema, editCaseKind, editEventFact, resolveReportedConflict, setReportingDetail,
@@ -34,7 +34,7 @@ function AddIncident({ record, onChange }: Pick<Props, "record" | "onChange">) {
   const [date, setDate] = useState("");
   const [error, setError] = useState("");
   if (!editing) return <button type="button" disabled={record.events.length >= 50} onClick={() => setEditing(true)}>Add incident</button>;
-  return <form className="cw-edit" onSubmit={e => {
+  return <form className="cw-edit" data-review-unsaved={description || date ? "" : undefined} onSubmit={e => {
     e.preventDefault();
     const incident: IncidentEvent = {
       id: `EV-${crypto.randomUUID()}`,
@@ -92,6 +92,8 @@ function ReportingFields({ record, onChange, open }: Pick<Props, "record" | "onC
 
 export function CaseReview({ record, onChange, onComplete, open }: Props) {
   const [error, setError] = useState("");
+  const [showSaveReminder, setShowSaveReminder] = useState(false);
+  const review = useRef<HTMLDivElement>(null);
   const timeline = [...record.events].sort((a, b) => {
     const first = a.occurredAt.value;
     const second = b.occurredAt.value;
@@ -109,6 +111,19 @@ export function CaseReview({ record, onChange, onComplete, open }: Props) {
     || record.transactions.some(tx => transactionFields.some(field => tx[field]?.status === "conflict"));
   const blocked = record.conflicts.length > 0 || disputedFields || paymentConflicts.size > 0;
 
+  function completeReview() {
+    const unsaved = review.current?.querySelector<HTMLFormElement>("form[data-review-unsaved]");
+    if (unsaved) {
+      setShowSaveReminder(true);
+      const disclosure = unsaved.closest("details");
+      if (disclosure && !disclosure.open) disclosure.open = true;
+      unsaved.querySelector<HTMLInputElement | HTMLSelectElement>("input, select")?.focus();
+      return;
+    }
+    setShowSaveReminder(false);
+    onComplete();
+  }
+
   function editIncident(incident: IncidentEvent, field: EventField, next: Fact<string>) {
     try {
       const updated = editEventFact(record, incident.id, field, next.value, next.refs);
@@ -125,7 +140,7 @@ export function CaseReview({ record, onChange, onComplete, open }: Props) {
     } catch { setError("The incident change could not be saved. Check the description or date."); return false; }
   }
 
-  return <div className="cw-review-grid"><div className="cw-stack">
+  return <div className="cw-review-grid" ref={review}><div className="cw-stack">
     <section className="cw-sheet"><h2>Incident timeline</h2>
       {timeline.map((incident, index) => <article key={incident.id} className="cw-transfer">
         <h3>Incident {index + 1}</h3>
@@ -164,7 +179,8 @@ export function CaseReview({ record, onChange, onComplete, open }: Props) {
       {disputedFields && <p>Review each fact marked Conflict. Edit it to confirm, correct or mark it unknown.</p>}
     </section>}
     <section><p>Completing review confirms the extracted facts shown here. Unknown details can stay unknown.</p>
-      <button type="button" className="cw-button" disabled={blocked} onClick={onComplete}>Complete review</button>
+      <p className="cw-status" role="status">{showSaveReminder ? "Save or cancel your unsaved changes, then select Complete review again." : ""}</p>
+      <button type="button" className="cw-button" disabled={blocked} onClick={completeReview}>Complete review</button>
     </section>
   </aside></div>;
 }

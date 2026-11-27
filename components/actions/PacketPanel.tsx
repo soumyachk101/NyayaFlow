@@ -1,7 +1,7 @@
 /**
- * [INPUT]: Receives a reviewed case revision, retained originals and custody events.
- * [OUTPUT]: Exports PacketPanel for selecting attachments, tracking preparation, reading drafts and downloading individual artifacts.
- * [POS]: Preserves the workspace when opening the verifier. Shows draft text without a PDF viewer and releases download URLs on close or exit.
+ * [INPUT]: Uses a reviewed case revision, retained originals, custody events and WorkspaceDialog's scrollable body and footer.
+ * [OUTPUT]: Exports PacketPanel for selecting originals, previewing drafts and consenting to each artifact download in the footer.
+ * [POS]: Opens the verifier in a separate tab. On preview dismissal it releases download URLs and focuses the preparation button.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 "use client";
@@ -97,18 +97,21 @@ export function PacketPanel({ record, originals, events }: Props) {
       {working && <button type="button" onClick={() => { close(); setStatus("Preparation cancelled."); }}>Cancel preparation</button>}</div>
     <p className="cw-status" role="status">{status}</p>
     <p><a href="/verify" target="_blank" rel="noopener noreferrer">Verify downloaded files against a manifest (opens in a new tab)</a></p>
-    {item && <WorkspaceDialog title="Preview your downloads" onDismiss={close}>
+    {item && <WorkspaceDialog title="Preview your downloads" bodyLabel="Preview contents"
+      onDismiss={() => { close(); prepareButton.current?.focus(); }}
+      footer={<>
+        <label className="cw-check"><input type="checkbox" checked={permit} onChange={e => setPermit(e.target.checked)} />
+          <span>I reviewed the contents and it is safe to save these drafts. Downloads can leave a trace on this device.</span></label>
+        {permit ? <a className="cw-button cw-primary" href={item.url} download={item.filename}>Download {item.label.toLowerCase()}</a>
+          : <button type="button" className="cw-primary" disabled>Download {item.label.toLowerCase()}</button>}
+        <p className="cw-meta">Drafts are prepared locally. You decide whether to share them.</p>
+      </>}>
       <p>{record.caseId} · Revision {record.revision} · {selected.length} selected originals</p>
       <label className="cw-field">Document
         <select value={current} onChange={e => { setCurrent(Number(e.target.value)); setPermit(false); }}>{items.map((entry, index) =>
           <option key={entry.filename} value={index}>{entry.label}</option>)}</select></label>
-      {item.content !== undefined && <pre className="cw-document" tabIndex={0}>{item.content}</pre>}
+      {item.content !== undefined && <pre className="cw-document">{item.content}</pre>}
       {item.members && <><h3>Files in the ZIP</h3><ul className="cw-members">{item.members.map(name => <li key={name}>{name}</li>)}</ul></>}
-      <label className="cw-check"><input type="checkbox" checked={permit} onChange={e => setPermit(e.target.checked)} />
-        <span>I reviewed the contents and it is safe to save these drafts. Downloads can leave a trace on this device.</span></label>
-      {permit ? <a className="cw-button cw-primary" href={item.url} download={item.filename}>Download {item.label.toLowerCase()}</a>
-        : <button type="button" className="cw-primary" disabled>Download {item.label.toLowerCase()}</button>}
-      <p className="cw-meta">Drafts are prepared locally. You decide whether to share them.</p>
     </WorkspaceDialog>}
   </section>;
 }

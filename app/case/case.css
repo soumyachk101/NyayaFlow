@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Uses workspace and dialog markup with the shared palette and typography from app/globals.css.
- * [OUTPUT]: Styles the case stages, evidence controls, native dialogs and scaled receipt outlines.
+ * [OUTPUT]: Styles the case stages, evidence controls, native dialogs, preview footer and scaled receipt outlines.
  * [POS]: The case route loads this stylesheet alongside the shared safety shell.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -455,6 +455,36 @@
 .cw-dialog .cw-check, .cw-dialog :is(ul, blockquote) { margin-block: .75rem; }
 .cw-dialog audio { display: block; inline-size: 100%; margin-block: 1rem; }
 
+.cw-dialog.cw-dialog--with-footer {
+  padding: 0;
+  scroll-padding-block: .5rem;
+}
+.cw-dialog--with-footer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.cw-dialog--with-footer > :is(.cw-dialog-top, h2, .cw-dialog-footer) { flex: none; }
+.cw-dialog--with-footer > .cw-dialog-top {
+  position: static;
+  margin: 0;
+}
+.cw-dialog--with-footer > h2 {
+  padding: var(--cw-dialog-padding) var(--cw-dialog-padding) .25rem;
+}
+.cw-dialog-body {
+  flex: 1 1 auto;
+  /* Keep the body usable and let the dialog scroll if the header and footer need more room. */
+  min-block-size: 6rem;
+  padding: .25rem var(--cw-dialog-padding) .75rem;
+  overflow: auto;
+  scroll-padding-block: .5rem;
+}
+.cw-dialog-body:focus-visible { outline-offset: -3px; }
+.cw-dialog-footer {
+  padding: 0 var(--cw-dialog-padding) var(--cw-dialog-padding);
+  border-block-start: 1px solid var(--line);
+}
+
 :is(.cw-workspace, .cw-dialog) :is(.cw-document, .cw-text-preview) {
   max-block-size: 45vh;
   max-block-size: 45dvh;
@@ -467,6 +497,10 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow: auto;
+}
+.cw-dialog-body .cw-document {
+  max-block-size: none;
+  overflow: visible;
 }
 .cw-dialog .cw-text-preview {
   padding-inline-start: 3rem;

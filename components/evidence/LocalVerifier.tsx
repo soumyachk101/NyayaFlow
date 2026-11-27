@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Receives the bundled E4 sample and user-selected manifest, originals or ZIP.
- * [OUTPUT]: Exports LocalVerifier with local comparison controls, results and the byte-change demo.
+ * [OUTPUT]: Exports LocalVerifier with a focusable comparison trigger, progress and error announcements, results and the byte-change demo.
  * [POS]: Connects /verify to the evidence library without sending or persisting the files.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -24,6 +24,8 @@ export function LocalVerifier({ sampleBase64 }: { sampleBase64: string }) {
   const [report, setReport] = useState<VerificationReport | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const manifestOnly = mode === "files" && source !== null && originals.length === 0;
+  const actionLabel = mode === "zip" ? "Verify ZIP" : manifestOnly ? "Check manifest only" : "Verify files";
 
   function clearResult() {
     setReport(null);
@@ -81,13 +83,27 @@ export function LocalVerifier({ sampleBase64 }: { sampleBase64: string }) {
                   onChange={(event) => { setOriginals(Array.from(event.target.files ?? [])); clearResult(); }} />
               </label>}
             </div>
-            {mode === "files" && <p id="originals-hint" className={styles.caption}>Select originals by their filenames or use the ID filenames from the package. Unselected entries appear as missing.</p>}
-            <button type="button" className={styles.primary} disabled={!source || busy} onClick={compare}>
-              {busy ? "Verifying…" : mode === "zip" ? "Verify ZIP" : "Verify files"}
-            </button>
+            {mode === "files" && (
+              <p id="originals-hint" className={styles.caption}>
+                Select originals by their filenames or use the ID filenames from the package. Unselected entries appear as missing.
+                {manifestOnly && " No file bytes will be compared."}
+              </p>
+            )}
           </fieldset>
-          <span className={styles.srOnly} role="status">{busy ? "Verifying files on this device." : report ? "Verification complete. Comparison results are available below." : ""}</span>
-          {error && <p className={styles.error} role="alert"><strong>Unable to verify.</strong> {error}</p>}
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={!source}
+            aria-disabled={busy || undefined}
+            aria-describedby={manifestOnly ? "originals-hint" : undefined}
+            onClick={compare}
+          >
+            {busy ? "Verifying…" : actionLabel}
+          </button>
+          <span className={styles.srOnly} role="status">{busy ? "Verification in progress on this device." : report ? "Verification complete. Comparison results are available below." : ""}</span>
+          <div role="alert">
+            {error && <p className={styles.error}><strong>Unable to verify.</strong> {error}</p>}
+          </div>
           {report && <VerificationResults report={report} />}
         </section>
         <section className={styles.limits} aria-labelledby="meaning-heading">

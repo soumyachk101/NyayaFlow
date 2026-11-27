@@ -1,11 +1,12 @@
 /**
- * [INPUT]: Uses shared safety controls and icons, LandingStage, SiteFooter and landing.css.
+ * [INPUT]: Uses EmergencyContacts, the shared safety guidance and icons, LandingStage, SiteFooter and landing.css.
  * [OUTPUT]: Serves home metadata, urgent help, case entry, workflow, verifier navigation and the public footer.
- * [POS]: The home route puts emergency calls and multilingual guidance before intake. SiteFooter follows its main landmark.
+ * [POS]: The home route anchors urgent-help navigation at a panel with direct calls before the native language disclosure. SiteFooter follows its main landmark.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { Metadata } from "next";
-import { EmergencyContacts, UrgentHelpButton } from "../components/safety/SafetyControls";
+import { guidance } from "../components/safety/guidance";
+import { EmergencyContacts } from "../components/safety/SafetyControls";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { LandingStage } from "./LandingStage";
@@ -28,10 +29,26 @@ export default function HomePage() {
   return (
     <>
       <main className="landing container">
-        <aside className="landing-help" id="urgent-help" aria-labelledby="help-title">
+        <aside className="landing-help" id="urgent-help" aria-labelledby="help-title" tabIndex={-1}>
           <h2 id="help-title">Urgent help in India</h2>
           <div className="landing-contacts"><EmergencyContacts /></div>
-          <UrgentHelpButton languages />
+          <details className="landing-guidance">
+            <summary>
+              Safety guidance <span lang="hi-IN">{guidance["hi-IN"].name}</span> ·{" "}
+              <span lang="bn-IN">{guidance["bn-IN"].name}</span>
+            </summary>
+            {(["hi-IN", "bn-IN"] as const).map((language) => {
+              const copy = guidance[language];
+              return (
+                <section key={language} lang={language}>
+                  <h3>{copy.title}</h3>
+                  <p>{copy.physical}</p>
+                  <p>{copy.money}</p>
+                  <p>{copy.pressure}</p>
+                </section>
+              );
+            })}
+          </details>
         </aside>
 
         <section className="landing-hero">

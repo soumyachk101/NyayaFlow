@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Drives the case workspace and verifier with Playwright, synthetic NF-01 files and intercepted analysis responses.
- * [OUTPUT]: Exercises receipt highlights, consent, cancellation, legal review and independent package verification.
+ * [OUTPUT]: Exercises the safety dialog, receipt highlights, consent and preview focus, cancellation, unsaved review edits and independent package verification.
  * [POS]: Checks the user-visible workflow, its network boundary and the archive bytes independently of the packet builder.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -233,6 +233,7 @@ test.describe("Desktop case workflow", () => {
     })]);
 
     await preview.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Preview drafts and package" })).toBeFocused();
     const popup = page.waitForEvent("popup");
     await page.getByRole("link", { name: "Verify downloaded files against a manifest" }).click();
     const verifier = await popup;
@@ -310,16 +311,33 @@ test.describe("Desktop case workflow", () => {
 test.describe("Mobile case workflow", () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
+  test("urgent help reflows at 320 pixels with enlarged text", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const trigger = page.getByRole("link", { name: "Get urgent help", exact: true });
+    await trigger.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Get urgent help", exact: true });
+    const guidance = dialog.getByRole("region", { name: "Emergency contacts and safety guidance" });
+    await dialog.getByLabel("Guidance language").selectOption("bn-IN");
+    await expect(guidance.locator("section[lang='bn-IN']")).toBeVisible();
+    expect(await guidance.evaluate(node => node.scrollWidth)).toBe(await guidance.evaluate(node => node.clientWidth));
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+
   test("declining Gemini consent keeps the selected evidence local", async ({ page }) => {
     await openDemo(page);
     await page.getByRole("checkbox", { name: "Include chat.txt in analysis" }).uncheck();
-    await page.getByRole("button", { name: "Review Gemini consent" }).click();
+    const consentTrigger = page.getByRole("button", { name: "Review Gemini consent" });
+    await consentTrigger.press("Enter");
     const consent = consentDialog(page);
     await expect(consent.getByRole("listitem")).toHaveText([
       /E1 · payment-success\.png/, /E2 · payment-pending\.png/, /E3 · reported-call\.wav/,
     ]);
     await consent.getByRole("button", { name: "Keep local" }).click();
     await expect(consent).toHaveCount(0);
+    await expect(consentTrigger).toBeFocused();
     await expect(page.getByRole("checkbox", { name: "Include chat.txt in analysis" })).not.toBeChecked();
     await page.getByRole("button", { name: "Continue with manual review" }).click();
     await expect(page.getByText(/Manual review · Revision/)).toBeVisible();
@@ -352,6 +370,7 @@ test.describe("Mobile case workflow", () => {
     const cover = page.getByRole("heading", { name: "Kitchen measures", level: 1 });
     await expect(cover).toBeVisible();
     await route.fulfill({ json: response });
+    await page.route("**/_next/static/**/*.js", chunk => chunk.abort());
     await page.goBack({ waitUntil: "commit" });
     await expect(page).toHaveURL(/\/cover$/);
     await expect(cover).toBeVisible();
@@ -361,7 +380,7 @@ test.describe("Mobile case workflow", () => {
     await expect(page.getByText(response.extraction.missing[0])).toHaveCount(0);
   });
 
-  test("pasted text preserves the original lines through manual review", async ({ page }) => {
+  test("manual review preserves pasted lines and prompts users to save an unsaved incident", async ({ page }) => {
     await page.goto("/case?kind=unknown");
     const lines = ["Synthetic personal account.", "मेरी बात · I received a message."];
     await pasteAccount(page, lines.join("\n"));
@@ -373,7 +392,12 @@ test.describe("Mobile case workflow", () => {
     await expect(source.getByRole("listitem")).toHaveText(lines);
     await source.getByRole("button", { name: "Close", exact: true }).click();
     await page.getByRole("button", { name: "Add incident" }).click();
-    await page.getByRole("textbox", { name: "Incident description" }).fill(lines[1]);
+    const description = page.getByRole("textbox", { name: "Incident description" });
+    await description.fill(lines[1]);
+    await page.getByRole("button", { name: "Complete review" }).press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Save or cancel your unsaved changes" })).toBeVisible();
+    await expect(description).toBeFocused();
+    await expect(description).toHaveValue(lines[1]);
     await page.getByRole("button", { name: "Save incident" }).click();
     await expect(page.getByRole("article").filter({ hasText: lines[1] }).getByText("User report")).toBeVisible();
     await completeReview(page);

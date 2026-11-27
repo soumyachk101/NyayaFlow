@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Uses curated guidance, installed local voices and shared safety controls.
- * [OUTPUT]: Exports a native help dialog with voluntary language and speech controls.
+ * [OUTPUT]: Exports a native help dialog with persistent close and exit controls above keyboard-scrollable guidance and optional speech controls.
  * [POS]: Reads only the selected guidance. Receives no case or evidence data.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -62,7 +62,7 @@ export function SafetyDialog() {
         <form method="dialog"><button className="button button-quiet" type="submit" autoFocus><Icon name="close" size={16} /> Close</button></form>
         <QuickExitButton />
       </div>
-      <div className={styles.dialogBody}>
+      <section className={styles.dialogBody} aria-label="Emergency contacts and safety guidance" tabIndex={0}>
         <h2 id="safety-title">Get urgent help</h2>
         <EmergencyContacts />
         <div className={styles.guidance}>
@@ -90,7 +90,7 @@ export function SafetyDialog() {
           <summary>What does Quick exit do?</summary>
           <p>Quick exit closes this workspace, stops audio and opens a page about kitchen measures. Browser history, downloads, synced tabs, screenshots and network or device records can remain. A call can also appear in your phone’s call history.</p>
         </details>
-      </div>
+      </section>
     </dialog>
   );
 }

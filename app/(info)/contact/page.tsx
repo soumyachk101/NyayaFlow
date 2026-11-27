@@ -1,11 +1,11 @@
 /**
- * [INPUT]: Uses Next.js links, home urgent help and the project's public GitHub issue tracker.
+ * [INPUT]: Uses UrgentHelpLink and the project's public GitHub issue tracker.
  * [OUTPUT]: Exports contact metadata and an article with immediate help and project feedback links at /contact.
  * [POS]: Directs urgent needs to emergency resources and app feedback to the public tracker.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { UrgentHelpLink } from "@/components/safety/UrgentHelpLink";
 
 export const metadata: Metadata = {
   title: "Contact · NyayaFlow",
@@ -19,7 +19,7 @@ export default function ContactPage() {
 
       <section>
         <h2>Immediate help</h2>
-        <p>See <Link href="/#urgent-help" prefetch={false}>Urgent help in India</Link> for emergency contacts.</p>
+        <p>See <UrgentHelpLink>Urgent help in India</UrgentHelpLink> for emergency contacts.</p>
       </section>
 
       <section>

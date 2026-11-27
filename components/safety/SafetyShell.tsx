@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Uses the route, browser history lifecycle, exit signal and help dialog.
- * [OUTPUT]: Exports the shared shell and persistent safety controls for active routes.
+ * [INPUT]: Uses the route, browser history lifecycle, ResizeObserver, exit signal and help dialog.
+ * [OUTPUT]: Exports the shared shell with persistent safety controls and supplies the masthead height for document scroll padding.
  * [POS]: The root layout mounts the shell. The cover bypasses all workspace chrome.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "../ui/Icon";
 import { clearWorkspace, exitToCover } from "./exit";
 import { QuickExitButton, UrgentHelpButton } from "./SafetyControls";
@@ -18,6 +18,7 @@ import styles from "./safety.module.css";
 export function SafetyShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const cover = pathname === "/cover" || pathname === "/cover/";
+  const mastheadRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (cover) return;
@@ -41,11 +42,30 @@ export function SafetyShell({ children }: { children: ReactNode }) {
     };
   }, [cover]);
 
+  useEffect(() => {
+    const masthead = mastheadRef.current;
+    if (!masthead || typeof ResizeObserver === "undefined") return;
+
+    const root = document.documentElement;
+    const measure = () => {
+      const height = Math.ceil(masthead.getBoundingClientRect().height);
+      root.style.setProperty("--masthead-height", `${height}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(masthead, { box: "border-box" });
+    measure();
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--masthead-height");
+    };
+  }, [cover]);
+
   if (cover) return children;
   return (
     <>
       <a className="skip-link" href="#workspace-content">Skip to content</a>
-      <header className={styles.masthead}>
+      <header ref={mastheadRef} className={styles.masthead}>
         <div className={styles.headerInner}>
           <Link className={styles.wordmark} href="/" prefetch={false} aria-label="NyayaFlow home">
             <Icon name="papers" size={27} /><span>Nyaya<span>Flow</span></span>

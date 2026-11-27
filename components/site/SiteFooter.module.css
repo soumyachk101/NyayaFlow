@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Uses the shared palette, container and focus outline from app/globals.css.
- * [OUTPUT]: Styles the ink wordmark and link groups with a light focus ring.
+ * [OUTPUT]: Styles the ink wordmark and wrapping link groups with a light focus ring and 44px minimum touch targets.
  * [POS]: SiteFooter shares this layout across the home and information routes.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -75,8 +75,11 @@
   }
 }
 
-@media (pointer: coarse) {
-  .navigation a { min-block-size: 2.75rem; }
+@media (any-pointer: coarse) {
+  .footer a {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
 }
 
 @media (min-width: 44rem) {
