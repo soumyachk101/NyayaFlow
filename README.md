@@ -1,49 +1,63 @@
 
 <!-- NYAYAFLOW -->
 
+
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:020617,35:0F172A,70:0F766E,100:14B8A6&height=240&section=header&text=NyayaFlow&fontSize=80&fontColor=FFFFFF&fontAlignY=38&desc=FROM%20PANIC%20TO%20ACTION&descSize=17&descAlignY=60&animation=fadeIn" alt="NyayaFlow"/>
+<sub><b>I N T E L L I G E N C E &nbsp; × &nbsp; J U S T I C E &nbsp; × &nbsp; H U M A N I T Y</b></sub>
 
-<a href="https://github.com/soumyachk101/NyayaFlow">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=19&pause=1200&color=14B8A6&center=true&vCenter=true&width=750&lines=Human+Distress.+Machine+Intelligence.+Meaningful+Action.;Beyond+Conversation.+Towards+Intervention.;Turning+Digital+Chaos+Into+Actionable+Intelligence." alt="NyayaFlow"/>
-</a>
+<br/>
+<br/>
+
+# N Y A Y A F L O W
+
+### When every second matters.
+
+**Multimodal crisis intelligence. Verifiable digital evidence. Actionable justice.**
+
+An AI-powered crisis-to-action engine that transforms fragmented evidence<br/>
+into structured intelligence, legally grounded information, and meaningful action.
 
 <br/>
 
-**An intelligent crisis-to-action infrastructure for a world  
-where knowing what to do can be as important as getting help.**
+[![Gemini](https://img.shields.io/badge/GOOGLE_GEMINI-MULTIMODAL-101820?style=for-the-badge&logo=googlegemini&logoColor=5EEAD4)](https://ai.google.dev/)
+![Evidence](https://img.shields.io/badge/EVIDENCE-SHA--256-101820?style=for-the-badge&logoColor=5EEAD4)
+![Legal](https://img.shields.io/badge/LEGAL-GROUNDED_RAG-101820?style=for-the-badge)
 
 <br/>
 
-<a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/POWERED_BY-GOOGLE_GEMINI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white"/></a>
-<a href="https://www.hackerrank.com/"><img src="https://img.shields.io/badge/BUILT_FOR-PROMPT_WARS-00EA64?style=for-the-badge&logo=hackerrank&logoColor=black"/></a>
+[![Stars](https://img.shields.io/github/stars/soumyachk101/NyayaFlow?style=flat-square&color=14B8A6&labelColor=101820)](https://github.com/soumyachk101/NyayaFlow/stargazers)
+[![Forks](https://img.shields.io/github/forks/soumyachk101/NyayaFlow?style=flat-square&color=14B8A6&labelColor=101820)](https://github.com/soumyachk101/NyayaFlow/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/soumyachk101/NyayaFlow?style=flat-square&color=14B8A6&labelColor=101820)](https://github.com/soumyachk101/NyayaFlow/commits/main)
 
 <br/>
 
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Gemini](https://img.shields.io/badge/Multimodal_AI-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
-![Cryptography](https://img.shields.io/badge/Cryptography-SHA--256-0F766E?style=flat-square)
-![Legal Grounding](https://img.shields.io/badge/Legal-Grounded_Retrieval-0F172A?style=flat-square)
-
-<br/>
-
-[![Stars](https://img.shields.io/github/stars/soumyachk101/NyayaFlow?style=social)](https://github.com/soumyachk101/NyayaFlow/stargazers)
-[![Forks](https://img.shields.io/github/forks/soumyachk101/NyayaFlow?style=social)](https://github.com/soumyachk101/NyayaFlow/forks)
-[![Last Commit](https://img.shields.io/github/last-commit/soumyachk101/NyayaFlow?style=flat-square&color=14B8A6)](https://github.com/soumyachk101/NyayaFlow/commits/main)
-[![Issues](https://img.shields.io/github/issues/soumyachk101/NyayaFlow?style=flat-square&color=14B8A6)](https://github.com/soumyachk101/NyayaFlow/issues)
-
-<br/>
-
-[**The Problem**](#01--the-human-problem) ·
-[**Capabilities**](#03--the-capability-stack) ·
-[**Architecture**](#04--system-architecture) ·
-[**Gemini**](#05--the-intelligence-engine) ·
-[**Demo**](#08--the-flagship-demonstration) ·
+[**The Vision**](#01--the-human-problem)
+&nbsp; / &nbsp;
+[**Capabilities**](#03--the-capability-stack)
+&nbsp; / &nbsp;
+[**Architecture**](#04--system-architecture)
+&nbsp; / &nbsp;
+[**Experience**](#08--the-flagship-demonstration)
+&nbsp; / &nbsp;
 [**Quickstart**](#10--getting-started)
 
+<br/>
+
+---
+
+*Turning moments of helplessness into moments of agency.*
+
+<sub>DESIGNED FOR HUMANITY. ENGINEERED FOR TRUST.</sub>
+
+<br/>
+
+<sub>BUILT FOR HACKERRANK PROMPT WARS</sub>
+
 </div>
+
+---
+
 
 ---
 
