@@ -1,11 +1,20 @@
 /**
- * [INPUT]: Uses shared emergency contacts, guidance controls and decorative icons.
- * [OUTPUT]: Serves the crisis choices, synthetic demo and verifier links at /.
- * [POS]: Places direct calls before any workspace entry in document order.
+ * [INPUT]: Uses shared safety controls and icons, LandingStage, SiteFooter and landing.css.
+ * [OUTPUT]: Serves home metadata, urgent help, case entry, workflow, verifier navigation and the public footer.
+ * [POS]: The home route puts emergency calls and multilingual guidance before intake. SiteFooter follows its main landmark.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
+import type { Metadata } from "next";
 import { EmergencyContacts, UrgentHelpButton } from "../components/safety/SafetyControls";
+import { SiteFooter } from "../components/site/SiteFooter";
 import { Icon, type IconName } from "../components/ui/Icon";
+import { LandingStage } from "./LandingStage";
+import "./landing.css";
+
+export const metadata: Metadata = {
+  title: "Evidence review and reporting drafts · NyayaFlow",
+  description: "Organise screenshots, recordings and notes into a case. Review your evidence, prepare reporting drafts or try a synthetic demo.",
+};
 
 const situations = [
   { kind: "digital_arrest", icon: "video", title: "Someone threatened me with arrest", detail: "A caller claimed to be police or another official." },
@@ -17,39 +26,74 @@ const situations = [
 
 export default function HomePage() {
   return (
-    <main className="entry container">
-      <aside className="entry-help" id="urgent-help" aria-labelledby="help-title">
-        <h2 id="help-title">Urgent help in India</h2>
-        <EmergencyContacts />
-        <UrgentHelpButton languages />
-      </aside>
-      <section aria-labelledby="situation-title" className="entry-intake">
-        <h1 id="situation-title">What happened?</h1>
-        <p>Choose the situation closest to yours. This demo uses synthetic evidence only.</p>
-        <ul className="situations">
-          {situations.map(({ kind, title, detail, icon }) => (
-            <li key={kind}>
-              <a href={`/case?kind=${kind}`}>
-                <span className="situation-icon"><Icon name={icon} size={22} /></span>
-                <span className="situation-copy"><strong>{title}</strong><span>{detail}</span></span>
-                <Icon name="chevron" size={17} />
+    <>
+      <main className="landing container">
+        <aside className="landing-help" id="urgent-help" aria-labelledby="help-title">
+          <h2 id="help-title">Urgent help in India</h2>
+          <div className="landing-contacts"><EmergencyContacts /></div>
+          <UrgentHelpButton languages />
+        </aside>
+
+        <section className="landing-hero">
+          <div className="landing-intro">
+            <h1>Organise evidence for a report</h1>
+            <p>Bring screenshots, recordings and notes together. Check what they show, then prepare drafts for your bank or the police.</p>
+            <div className="landing-actions">
+              <a className="button landing-primary" href="/case?demo=NF-01">
+                Open the synthetic demo <Icon name="arrow" size={18} />
               </a>
+              <a className="button button-secondary" href="/case?kind=unknown">Start a manual case</a>
+            </div>
+          </div>
+
+          <LandingStage />
+        </section>
+
+        <section className="landing-workflow">
+          <h2>From evidence to drafts</h2>
+          <ol className="landing-steps" role="list">
+            <li>
+              <h3>Add evidence</h3>
+              <p>Attach screenshots or recordings, or paste text. The demo offers a labelled replay with prepared results.</p>
             </li>
-          ))}
-        </ul>
-      </section>
-      <section aria-label="Demo and verification" className="entry-tools">
-        <a href="/case?demo=NF-01">
-          <Icon name="papers" size={25} />
-          <span><strong>Open the synthetic demo</strong><small>Explore sample case NF-01.</small></span>
-          <Icon name="arrow" size={19} />
-        </a>
-        <a href="/verify">
-          <Icon name="verify" size={25} />
-          <span><strong>Verify an evidence package</strong><small>Check a package on this device.</small></span>
-          <Icon name="arrow" size={19} />
-        </a>
-      </section>
-    </main>
+            <li>
+              <h3>Review the details</h3>
+              <p>Check details against their sources. Correct errors and mark what you don’t know.</p>
+            </li>
+            <li>
+              <h3>Download drafts</h3>
+              <p>Confirm your review, then download drafts and an evidence package. You decide what to share.</p>
+            </li>
+          </ol>
+          <p className="landing-boundary">Manual review, replay and simulated handoffs run on this device. If live analysis is enabled, Gemini receives only the synthetic evidence you select, after you consent.</p>
+        </section>
+
+        <div className="landing-options">
+          <section>
+            <h2>What happened?</h2>
+            <ul className="landing-situations" role="list">
+              {situations.map(({ kind, title, detail, icon }) => (
+                <li key={kind}>
+                  <a href={`/case?kind=${kind}`}>
+                    <Icon name={icon} size={21} />
+                    <span><strong>{title}</strong><small>{detail}</small></span>
+                    <Icon name="chevron" size={17} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <aside className="landing-verifier" aria-labelledby="verifier-title">
+            <Icon name="verify" size={26} />
+            <h2 id="verifier-title">Evidence verifier</h2>
+            <p>Check whether your files match an evidence manifest. Verification runs on this device.</p>
+            <a className="button button-secondary" href="/verify">
+              Verify an evidence package <Icon name="arrow" size={18} />
+            </a>
+          </aside>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

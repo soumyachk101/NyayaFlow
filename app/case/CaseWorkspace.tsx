@@ -218,7 +218,7 @@ export function CaseWorkspace({ kind, demo }: { kind: CaseRecord["kind"]; demo: 
   }
 
   return <main className="cw-workspace">
-    <ol className="cw-stages" aria-label="Case stages">{(Object.keys(stages) as Stage[]).map((step, i) =>
+    <ol className="cw-stages" role="list" aria-label="Case stages">{(Object.keys(stages) as Stage[]).map((step, i) =>
       <li key={step} aria-current={step === stage ? "step" : undefined}><span aria-hidden="true">{i + 1}</span>{stages[step]}</li>)}</ol>
     <header className="cw-heading"><div>
       <h1 tabIndex={-1} ref={heading}>{stages[stage]}</h1>

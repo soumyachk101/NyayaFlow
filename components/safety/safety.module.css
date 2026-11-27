@@ -138,7 +138,7 @@
   .wordmark svg { width: 1.15rem; }
   .actions { gap: .3rem; }
   .urgent, .exit { gap: .25rem; padding-inline: .45rem; font-size: .875rem; }
-  .actions .urgent svg { display: none; }
+  .actions :is(.urgent, .exit) svg { display: none; }
   .disclosure { padding-block: .2rem .45rem; text-align: start; line-height: 1.35; }
   .contact { padding-top: .6rem; }
   .contacts p { margin-bottom: .7rem; }

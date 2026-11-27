@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Reads the retained File, capture metadata, selected locator and measured receipt regions.
- * [OUTPUT]: Exports the original-file viewer and links to cited evidence locations.
+ * [OUTPUT]: Exports the original-file viewer with keyboard-scrollable text and links to cited evidence locations.
  * [POS]: Connects intake and review to the same original bytes. Native dialogs restore source-link focus.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -92,8 +92,13 @@ export function SourceViewer({ evidence, file, source, dismiss, transcript }: {
         onLoadedMetadata={event => { if (start !== null && start < event.currentTarget.duration) event.currentTarget.currentTime = start; }} />
       {transcript && <details><summary>Recording transcript</summary><p>{transcript}</p></details>}
     </>}
-    {evidence.sourceKind === "text" && content !== null && <ol className="cw-text-preview">{content.split(/\r\n|\n|\r/).map((line, i) =>
-      <li key={i}>{range && i + 1 >= range[0] && i + 1 <= range[1] ? <mark>{line}</mark> : line}</li>)}</ol>}
+    {evidence.sourceKind === "text" && content !== null && (
+      <div className="cw-text-preview" role="region" aria-label="Original text" tabIndex={0}>
+        <ol>{content.split(/\r\n|\n|\r/).map((line, i) => (
+          <li key={i}>{range && i + 1 >= range[0] && i + 1 <= range[1] ? <mark>{line}</mark> : line}</li>
+        ))}</ol>
+      </div>
+    )}
     {error && <p role="alert">This browser could not display the original.</p>}
     <details><summary>Capture details</summary><p>Captured on this device at {evidence.capturedAt}. Device time is unverified.</p>
       <p>SHA-256</p><code className="cw-hash">{evidence.sha256}</code></details>

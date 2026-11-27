@@ -1,0 +1,79 @@
+/**
+ * [INPUT]: Uses the shared palette and focus outline from app/globals.css.
+ * [OUTPUT]: Styles the information page frame, article prose and native disclosures.
+ * [POS]: Fills the viewport on information pages while keeping their footer below the article.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+body:has(> #workspace-content > .info-content),
+#workspace-content:has(> .info-content) {
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(> #workspace-content > .info-content) {
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+
+#workspace-content:has(> .info-content),
+.info-content { flex: 1 0 auto; }
+
+.info-content {
+  max-inline-size: 68ch;
+  padding-block: clamp(1.75rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+  overflow-wrap: anywhere;
+}
+
+.info-content h1 {
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+  font-weight: 720;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.info-content :is(h2, h3, h4, h5, h6) {
+  margin-block-start: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.info-content h2 {
+  font-size: clamp(1.375rem, 1.15rem + .9vw, 1.875rem);
+  letter-spacing: -.035em;
+}
+
+.info-content h3 { font-size: 1.125rem; }
+.info-content :is(p, ul, ol, details) { margin-block-start: .875rem; }
+.info-content :is(p, ul, ol) { color: var(--muted); }
+.info-content :is(ul, ol) { padding-inline-start: 1.4em; }
+.info-content ul { list-style: disc; }
+.info-content ol { list-style: decimal; }
+.info-content li + li { margin-block-start: .35rem; }
+
+.info-content a {
+  color: var(--teal);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.info-content a:hover { color: var(--ink); }
+
+.info-content details {
+  padding-inline: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+
+.info-content summary {
+  min-block-size: 44px;
+  padding-block: .625rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.info-content summary::marker { color: var(--teal); }
+.info-content details[open] { padding-block-end: .875rem; }
+.info-content summary + * { margin-block-start: .25rem; }

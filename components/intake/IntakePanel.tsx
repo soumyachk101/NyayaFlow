@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Receives the draft, capture list, synthetic options, generator and case operations from CaseWorkspace.
- * [OUTPUT]: Exports IntakePanel with local evidence controls and the explicit Gemini consent sheet.
+ * [OUTPUT]: Exports IntakePanel with sample review, local evidence controls and the explicit Gemini consent sheet.
  * [POS]: Edits the workspace draft and opens consent only for an eligible synthetic selection.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -57,6 +57,19 @@ export function IntakePanel(p: Props) {
     <section className="cw-sheet">
       <h2>Gather your evidence</h2>
       <p>Choose the files you want to keep together. You can also write your account without adding evidence.</p>
+      <p className="cw-status" role="status">{({ idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" })[p.phase]}</p>
+      {p.error && <p className="cw-warning" role="alert">{p.error}</p>}
+      {busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
+      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section className="cw-synthetic-review">
+        <h3>{p.scenario ? `Synthetic sample · ${p.scenario}` : "Synthetic review options"}</h3>
+        {p.scenario && <p>Replay uses prepared results on this device. Keep the full sample selected.</p>}
+        <div className="cw-row">
+          {p.scenario && <button type="button" className="cw-primary" disabled={!p.replayAllowed || busy} onClick={p.replay}>Use labelled replay</button>}
+          <button type="button" disabled={!p.liveAllowed || busy} onClick={() => setConsentRevision(p.record.revision)}>
+            {p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>
+        </div>
+        <p className="cw-meta">Only selected synthetic files can be sent for live extraction. Other files stay on this device.</p>
+      </section>}
       <div className={`cw-drop ${dragging ? "cw-dragging" : ""}`}
         onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -87,12 +100,9 @@ export function IntakePanel(p: Props) {
             <button type="button" className="cw-link" disabled={busy} aria-label={`Remove ${entry.filename}`} onClick={() => p.remove(entry.id)}>Remove</button></div>
         </li>)}{p.pendingFiles.map((name, i) => <li key={i}>{name}<span>Preserving bytes…</span></li>)}</ul>
       </section>}
-      <p className="cw-status" role="status">{({ idle: "", loading: "Loading sample evidence…", hashing: "Preserving bytes and recording SHA-256…", analyzing: "Gemini is extracting facts from the selected files…" })[p.phase]}</p>
-      {p.error && <p className="cw-warning" role="alert">{p.error}</p>}
       {pasted && <p className="cw-meta">Pasted text is still a draft. Add it to the case, or return to intake later to find it.</p>}
       <div className="cw-row cw-controls">
-        <button type="button" className="cw-primary" disabled={busy} onClick={p.manual}>Continue with manual review</button>
-        {busy && <button type="button" onClick={p.cancel}>Cancel {p.phase === "analyzing" ? "analysis" : "operation"}</button>}
+        <button type="button" className={p.replayAllowed ? undefined : "cw-primary"} disabled={busy} onClick={p.manual}>Continue with manual review</button>
       </div>
     </section>
     <aside className="cw-side">
@@ -122,13 +132,6 @@ export function IntakePanel(p: Props) {
         <button type="button" disabled={busy} onClick={() => p.addGenerated(generatedScenario, payment)}>Generate synthetic text</button>
         <p>Live analysis requires Gemini consent. Generated records do not have a prepared replay.</p>
       </section>
-      {(p.scenario || p.record.evidence.some(p.isSupplied)) && <section><h3>Synthetic review options</h3>
-        {p.scenario && <><button type="button" disabled={!p.replayAllowed || busy} onClick={p.replay}>Use labelled replay</button>
-          <p>Replay uses the prepared extraction on this device. It requires the complete, selected sample.</p></>}
-        <button type="button" disabled={!p.liveAllowed || busy} onClick={() => setConsentRevision(p.record.revision)}>
-          {p.retry ? "Retry live analysis" : "Review Gemini consent"}</button>
-        <p>Live extraction uses only the selected supplied or generated synthetic files. Other files stay on this device.</p>
-      </section>}
       <section><h3>Private to this tab</h3><p>Refresh or quick exit clears this workspace. Keep a copy of your originals somewhere safe.</p></section>
     </aside>
     {consentRevision === p.record.revision && p.liveAllowed && !busy && <WorkspaceDialog title="Send this evidence to Gemini?" onDismiss={() => setConsentRevision(null)}>

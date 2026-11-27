@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Loads Tailwind and the palette and sizing rules from docs/10-UX-DESIGN.md.
- * [OUTPUT]: Defines shared controls, focus styles and the home and cover layouts.
+ * [OUTPUT]: Defines the shared palette, controls, focus styles and neutral cover layout.
  * [POS]: The root layout loads these rules before route-level styles.
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -60,58 +60,14 @@ html[data-leaving="true"] body { display: none !important; }
 .button-secondary { border-color: var(--teal); color: var(--teal); }
 .button:hover { background: var(--tint); }
 
-.entry {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(15rem, .85fr) minmax(0, 1.6fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-block: clamp(2rem, 5vw, 4.5rem);
-}
-.entry-help {
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  border-radius: .75rem;
-  border-top: 4px solid var(--teal);
-  background: var(--tint);
-}
-.entry-help h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; letter-spacing: -.025em; }
-.entry-intake h1, .cover h1 {
+.cover h1 {
   font-size: clamp(2.25rem, 4.5vw, 3.9rem);
   font-weight: 650;
   letter-spacing: -.055em;
   line-height: 1.07;
   text-wrap: balance;
 }
-.entry-intake > p, .cover > p { color: var(--muted); margin-top: .75rem; max-width: 55ch; }
-.situations { margin-top: 1.5rem; border-top: 1px solid var(--line); }
-.situations li { border-bottom: 1px solid var(--line); }
-.situations a, .entry-tools a {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  color: var(--teal);
-}
-.situations a { padding: 1rem .25rem; }
-.situations a:hover, .entry-tools a:hover { background: var(--tint); }
-.situation-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: .7rem;
-  background: var(--surface);
-}
-.situation-copy strong, .entry-tools strong { display: block; color: var(--ink); font-weight: 650; }
-.situation-copy > span, .entry-tools small { display: block; color: var(--muted); font-size: .9375rem; }
-.entry-tools {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
-}
-.entry-tools a { padding: 1.25rem; }
-.entry-tools a + a { border-inline-start: 1px solid var(--line); }
+.cover > p { color: var(--muted); margin-top: .75rem; max-width: 55ch; }
 .cover {
   width: min(calc(100% - 2 * var(--gutter)), 36rem);
   margin-inline: auto;
@@ -121,11 +77,3 @@ html[data-leaving="true"] body { display: none !important; }
 .cover table { width: 100%; text-align: start; font-variant-numeric: tabular-nums; }
 .cover th, .cover td { border-bottom: 1px solid var(--line); padding: .75rem .5rem; text-align: start; }
 .cover thead { background: #efede6; }
-
-@media (max-width: 44rem) {
-  .entry { grid-template-columns: 1fr; gap: 2rem; padding-block: 1.5rem 2.5rem; }
-  .entry-tools { grid-template-columns: 1fr; }
-  .entry-tools a { padding: 1rem .25rem; }
-  .entry-tools a + a { border-inline-start: 0; border-top: 1px solid var(--line); }
-  .situations a { gap: .75rem; }
-}
